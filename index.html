@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caminho Mínimo Dijkstra</title>
+<style>
+/* cores */
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --surface2:#eef1f5; --text:#1b1f24; --muted:#5b6470; --border:#d6dbe2;
+  --accent:#2563eb; --visit:#2563eb; --visit-text:#ffffff; --queue:#d97706; --current:#ea580c;
+  --path:#16a34a; --danger:#dc2626; --edge:#a3abb6; --node:#ffffff; --label-bg:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1216; --surface:#171b21; --surface2:#1f242c; --text:#e6e9ee; --muted:#9aa3ae; --border:#2c333d;
+    --accent:#60a5fa; --visit:#3b82f6; --visit-text:#ffffff; --queue:#f59e0b; --current:#fb923c;
+    --path:#22c55e; --danger:#f87171; --edge:#56606c; --node:#1f242c; --label-bg:#171b21;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --surface:#171b21; --surface2:#1f242c; --text:#e6e9ee; --muted:#9aa3ae; --border:#2c333d;
+  --accent:#60a5fa; --visit:#3b82f6; --visit-text:#ffffff; --queue:#f59e0b; --current:#fb923c;
+  --path:#22c55e; --danger:#f87171; --edge:#56606c; --node:#1f242c; --label-bg:#171b21;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:16px 20px 8px;max-width:1400px;margin:0 auto}
+h1{font-size:1.45rem;margin:0}
+header p{margin:2px 0 0;color:var(--muted)}
+main{max-width:1400px;margin:0 auto;padding:8px 20px 24px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.card h2{font-size:1rem;margin:0 0 10px}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{font-size:.85rem;color:var(--muted)}
+select{max-width:100%}
+select,input,button{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+input[type=number]{width:80px}
+input[type=text]{width:150px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.45;cursor:default}
+
+/* mapa */
+#mapa{width:100%;height:auto;display:block;background:var(--surface2);border-radius:10px;user-select:none}
+.aresta line.vis{stroke:var(--edge);stroke-width:3}
+.aresta line.hit{stroke:transparent;stroke-width:18;cursor:pointer}
+.aresta rect{fill:var(--label-bg);stroke:var(--border)}
+.aresta text{fill:var(--text);font-size:14px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.aresta.arvore line.vis{stroke:var(--visit);stroke-width:4;stroke-dasharray:8 5}
+.aresta.exame line.vis{stroke:var(--current);stroke-width:6;stroke-dasharray:none}
+.aresta.exame rect{stroke:var(--current);stroke-width:2}
+.aresta.rota line.vis{stroke:var(--path);stroke-width:8;stroke-dasharray:none}
+.aresta.rota rect{stroke:var(--path);stroke-width:2}
+.aresta.selecionada line.vis{stroke-width:9;stroke-opacity:.6}
+.no{cursor:grab;touch-action:none}
+.no circle.corpo{fill:var(--node);stroke:var(--edge);stroke-width:3}
+.no text.d{font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--text);pointer-events:none}
+.no text.nome{font-size:14px;font-weight:600;fill:var(--text);pointer-events:none;paint-order:stroke;stroke:var(--surface2);stroke-width:4px}
+.no.fila circle.corpo{stroke:var(--queue);stroke-width:4}
+.no.visitado circle.corpo{fill:var(--visit);stroke:var(--visit)}
+.no.visitado text.d{fill:var(--visit-text)}
+.no.atual circle.corpo{fill:var(--current);stroke:var(--current)}
+.no.atual text.d{fill:#fff}
+.no.rota circle.corpo{fill:var(--path);stroke:var(--path)}
+.no.rota text.d{fill:#fff}
+.no.melhorou circle.corpo{stroke:var(--current);stroke-width:6}
+.anel-origem{fill:none;stroke:var(--text);stroke-width:2}
+.anel-destino{fill:none;stroke:var(--text);stroke-width:2;stroke-dasharray:4 4}
+@media (prefers-reduced-motion: no-preference){
+  .no.atual circle.corpo{animation:pulso 1s ease-in-out infinite}
+  @keyframes pulso{50%{stroke-width:9}}
+}
+.legenda{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:.82rem;color:var(--muted)}
+.legenda span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid var(--c);background:var(--b,transparent)}
+
+/* painel do algoritmo */
+.contador{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;margin-left:auto}
+#explicacao{margin-top:12px;padding:12px;border-radius:10px;background:var(--surface2);border-left:5px solid var(--accent);min-height:66px;font-size:1rem}
+#explicacao.relaxar{border-left-color:var(--current)}
+#explicacao.visitar{border-left-color:var(--visit)}
+#explicacao.fim{border-left-color:var(--path)}
+#explicacao b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--border)}
+th{font-size:.8rem;color:var(--muted);font-weight:600}
+tr.mudou td{background:color-mix(in srgb,var(--current) 22%,transparent)}
+tr.atual td{background:color-mix(in srgb,var(--current) 12%,transparent)}
+td.st-visitado{color:var(--visit);font-weight:600}
+td.st-fila{color:var(--queue);font-weight:600}
+td.st-nao{color:var(--muted)}
+#fila{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.chip{border:2px solid var(--queue);border-radius:999px;padding:2px 10px;font-size:.88rem;font-variant-numeric:tabular-nums}
+.chip:first-child{background:color-mix(in srgb,var(--queue) 20%,transparent);font-weight:700}
+.vazio{color:var(--muted);font-size:.88rem}
+#resultado{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid var(--path);font-weight:600;display:none}
+#log{max-height:220px;overflow:auto;margin:0;padding-left:28px;font-size:.86rem}
+#log li{padding:2px 4px;border-radius:6px;cursor:pointer;color:var(--muted)}
+#log li.atual{background:var(--surface2);color:var(--text);font-weight:600}
+#status{min-height:22px;font-size:.88rem;margin-top:8px}
+#status.ok{color:var(--path)}
+#status.erro{color:var(--danger)}
+details summary{cursor:pointer;font-weight:600}
+details ol{margin:8px 0 0;padding-left:20px;color:var(--muted)}
+.edit-bloco{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--border)}
+.edit-bloco:first-of-type{border-top:0;padding-top:0}
+footer{max-width:1400px;margin:0 auto;padding:0 20px 20px;color:var(--muted);font-size:.8rem}
+
+@media (max-width: 900px){
+  main{grid-template-columns:1fr;padding:8px 16px 24px}
+  header{padding:14px 16px 6px}
+  .contador{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Grafos Ponderados: o Problema do Caminho Mínimo</h1>
+  <p>Algoritmo de Dijkstra passo a passo. Use as setas ← → do teclado para avançar e voltar.</p>
+</header>
+
+<main>
+  <!-- coluna esquerda: mapa + edição -->
+  <div class="stack">
+    <section class="card">
+      <div class="row" style="margin-bottom:10px">
+        <label for="preset">Exemplo:</label>
+        <select id="preset">
+          <option value="ceara">Mapa do Ceará (caso real: rotas a partir de Quixadá)</option>
+          <option value="aula">Exemplo pequeno (A–F) para os slides</option>
+        </select>
+        <button id="btnCarregar">Carregar</button>
+        <button id="btnCenario" title="Remove uma estrada da rota e recalcula">🚧 Interditar Baturité–Fortaleza</button>
+      </div>
+      <svg id="mapa" viewBox="0 0 700 640" role="img" aria-label="Grafo ponderado"></svg>
+      <div class="legenda">
+        <span style="--c:var(--edge)">não alcançado (∞)</span>
+        <span style="--c:var(--queue)">na fila de prioridade</span>
+        <span style="--c:var(--current);--b:var(--current)">vértice atual</span>
+        <span style="--c:var(--visit);--b:var(--visit)">visitado (distância definitiva)</span>
+        <span style="--c:var(--path);--b:var(--path)">menor caminho</span>
+      </div>
+      <p class="vazio" style="margin:8px 0 0">Arraste os vértices para reorganizar. Clique numa aresta para editá-la. Anel contínuo = origem, anel tracejado = destino.</p>
+    </section>
+
+    <section class="card">
+      <h2>Modificar o grafo (inserção e remoção)</h2>
+      <div class="edit-bloco">
+        <label>Vértice (cidade)</label>
+        <div class="row">
+          <input id="novoVertice" type="text" placeholder="Nome" maxlength="20">
+          <button id="btnAddVertice">+ Inserir vértice</button>
+          <select id="selRemVertice"></select>
+          <button id="btnRemVertice" class="danger">Remover vértice</button>
+        </div>
+      </div>
+      <div class="edit-bloco">
+        <label>Aresta (estrada) e peso (distância)</label>
+        <div class="row">
+          <select id="arestaA"></select>
+          <span>↔</span>
+          <select id="arestaB"></select>
+          <input id="arestaPeso" type="number" step="1" value="10" aria-label="Peso">
+          <button id="btnAddAresta">+ Inserir / atualizar peso</button>
+          <button id="btnRemAresta" class="danger">Remover aresta</button>
+        </div>
+      </div>
+      <div id="status" role="status"></div>
+    </section>
+  </div>
+
+  <!-- coluna direita: algoritmo -->
+  <div class="stack">
+    <section class="card">
+      <div class="row">
+        <label for="selOrigem">Origem</label><select id="selOrigem"></select>
+        <label for="selDestino">Destino</label><select id="selDestino"></select>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="btnInicio" title="Voltar ao início">⏮</button>
+        <button id="btnAnterior">◀ Anterior</button>
+        <button id="btnProximo" class="primary">Próximo ▶</button>
+        <button id="btnPlay">▶ Reproduzir</button>
+        <button id="btnFim">Executar tudo ⏭</button>
+        <select id="velocidade" aria-label="Velocidade">
+          <option value="1600">lento</option>
+          <option value="900" selected>normal</option>
+          <option value="350">rápido</option>
+        </select>
+        <span class="contador" id="contador"></span>
+      </div>
+      <div id="explicacao"></div>
+      <div id="resultado"></div>
+    </section>
+
+    <section class="card">
+      <h2>Fila de prioridade (sai primeiro quem tem a menor distância)</h2>
+      <div id="fila"></div>
+    </section>
+
+    <section class="card">
+      <h2>Tabela de distâncias</h2>
+      <table>
+        <thead><tr><th>Vértice</th><th id="thDist">Distância</th><th>Anterior</th><th>Situação</th></tr></thead>
+        <tbody id="tabela"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Histórico de passos (clique para voltar a um passo)</h2>
+      <ol id="log"></ol>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Como o Dijkstra funciona (resumo)</summary>
+        <ol>
+          <li>Distância da origem = 0; todas as outras = ∞.</li>
+          <li>Tira da fila o vértice com a <b>menor distância</b>. Ela vira <b>definitiva</b>.</li>
+          <li>Para cada vizinho: se <code>dist[atual] + peso &lt; dist[vizinho]</code>, atualiza (isso é o <b>relaxamento</b>) e guarda de onde veio (“anterior”).</li>
+          <li>Repete até a fila esvaziar. O caminho é remontado seguindo “anterior” do destino até a origem.</li>
+          <li>Só funciona com pesos <b>não negativos</b>. Com pesos negativos usa-se Bellman-Ford.</li>
+        </ol>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>Trabalho de Estruturas de Dados · Unicatólica · 2026</footer>
+
+<script>
+// exemplos prontos: cada aresta [a, b, peso] vale nos dois sentidos
+// distâncias do Ceará tiradas do Google Maps
+const EXEMPLOS = {
+  ceara: {
+    unidade: "km", origem: "Quixadá", destino: "Fortaleza",
+    vertices: [
+      ["Fortaleza", 560, 60, "dir"], ["Baturité", 470, 200, "dir"], ["Canindé", 220, 190, "esq"],
+      ["Itapiúna", 420, 300, "dir"], ["Choró", 300, 330, "esq"], ["Quixadá", 380, 420],
+      ["Quixeramobim", 220, 470, "esq"], ["Banabuiú", 480, 530], ["Senador Pompeu", 160, 580]
+    ],
+    arestas: [
+      ["Quixadá", "Choró", 27], ["Quixadá", "Itapiúna", 56], ["Quixadá", "Quixeramobim", 44],
+      ["Quixadá", "Banabuiú", 56], ["Choró", "Itapiúna", 55], ["Choró", "Canindé", 73],
+      ["Itapiúna", "Canindé", 74], ["Itapiúna", "Baturité", 33], ["Baturité", "Fortaleza", 95],
+      ["Canindé", "Fortaleza", 117], ["Quixeramobim", "Banabuiú", 72],
+      ["Quixeramobim", "Senador Pompeu", 55], ["Banabuiú", "Senador Pompeu", 104]
+    ]
+  },
+  aula: {
+    unidade: "", origem: "A", destino: "F",
+    vertices: [["A", 80, 320], ["B", 250, 150], ["C", 250, 490], ["D", 450, 150], ["E", 450, 490], ["F", 620, 320]],
+    arestas: [["A","B",4], ["A","C",2], ["B","C",1], ["B","D",5], ["C","D",8], ["C","E",10], ["D","E",2], ["D","F",6], ["E","F",2]]
+  }
+};
+
+// estado atual da página
+let grafo = { vertices: [], arestas: [] };   // vertices: {id, x, y}; arestas: {a, b, w}
+let unidade = "", origem = null, destino = null, exemploAtual = "ceara";
+let passos = [];        // "fotografias" de cada passo do algoritmo
+let iPasso = 0;         // passo sendo mostrado
+let timer = null;       // reprodução automática
+let arestaSelecionada = null;
+
+const $ = s => document.querySelector(s);
+const fmt = d => d === Infinity ? "∞" : String(d);
+const chave = (a, b) => a < b ? a + "|" + b : b + "|" + a;
+const ordenaNome = (a, b) => a.localeCompare(b, "pt-BR");
+
+// lista de vizinhos de uma cidade (lista de adjacência)
+function vizinhos(u) {
+  return grafo.arestas
+    .filter(e => e.a === u || e.b === u)
+    .map(e => ({ v: e.a === u ? e.b : e.a, w: e.w }))
+    .sort((p, q) => ordenaNome(p.v, q.v));
+}
+
+// Dijkstra: roda tudo e guarda uma "foto" de cada passo pra poder avançar e voltar na tela
+// a fila são as cidades ainda não visitadas, ordenadas pela distância
+function dijkstraPassos(orig) {
+  const dist = {}, anterior = {}, visitado = new Set(), lista = [];
+  for (const n of grafo.vertices) { dist[n.id] = Infinity; anterior[n.id] = null; }
+  dist[orig] = 0;
+
+  const fila = () => grafo.vertices.map(n => n.id)
+    .filter(v => !visitado.has(v) && dist[v] < Infinity)
+    .sort((a, b) => dist[a] - dist[b] || ordenaNome(a, b));
+
+  const registrar = (tipo, msg, extra = {}) => lista.push({
+    tipo, msg, dist: { ...dist }, anterior: { ...anterior },
+    visitado: new Set(visitado), fila: fila(), ...extra
+  });
+
+  registrar("inicio", `Início: dist[${orig}] = 0 e todos os outros = ∞. ${orig} entra na fila de prioridade.`);
+
+  while (true) {
+    const f = fila();
+    if (f.length === 0) break;                 // fila vazia: terminou
+    const u = f[0];                            // vértice com MENOR distância
+    visitado.add(u);
+    registrar("visitar", `Sai da fila o vértice de menor distância: ${u} (${dist[u]}). Essa distância agora é DEFINITIVA.`, { atual: u });
+
+    for (const { v, w } of vizinhos(u)) {
+      if (visitado.has(v)) {
+        registrar("ignorar", `${u} → ${v}: ${v} já foi visitado (distância definitiva). Nada muda.`, { atual: u, aresta: [u, v] });
+        continue;
+      }
+      const nova = dist[u] + w;
+      if (nova < dist[v]) {                    // RELAXAMENTO
+        const antes = dist[v];
+        dist[v] = nova; anterior[v] = u;
+        registrar("relaxar", `Relaxamento ${u} → ${v}: ${dist[u]} + ${w} = ${nova}, que é menor que ${fmt(antes)}. Atualiza dist[${v}] = ${nova} e anterior[${v}] = ${u}.`, { atual: u, aresta: [u, v], mudou: v });
+      } else {
+        registrar("manter", `${u} → ${v}: ${dist[u]} + ${w} = ${nova}, que NÃO é menor que ${dist[v]}. O caminho que já temos até ${v} é melhor, então mantém.`, { atual: u, aresta: [u, v] });
+      }
+    }
+  }
+  registrar("fim", "");                        // mensagem final depende do destino (ver mensagemFim)
+  return lista;
+}
+
+// volta do destino até a origem seguindo o "anterior"
+function caminhoAte(p, dest) {
+  if (!(dest in p.dist) || p.dist[dest] === Infinity) return [];
+  const c = [];
+  for (let v = dest; v !== null; v = p.anterior[v]) c.push(v);
+  return c.reverse();
+}
+
+function mensagemFim(p) {
+  const c = caminhoAte(p, destino);
+  if (c.length === 0) return `Fim: a fila esvaziou. Não existe caminho de ${origem} até ${destino}.`;
+  return `Fim: a fila esvaziou. Menor caminho de ${origem} até ${destino}: ${c.join(" → ")}, total ${p.dist[destino]}${unidade ? " " + unidade : ""}.`;
+}
+
+// desenho do mapa e do painel
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs = {}, texto) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (texto != null) e.textContent = texto;
+  return e;
+}
+
+function render() {
+  const p = passos[iPasso];
+  renderMapa(p);
+  renderPainel(p);
+}
+
+// posição do nome em relação ao círculo do vértice
+const POS_NOME = {
+  baixo: { y: 46 },
+  dir: { x: 32, y: 5, "text-anchor": "start" },
+  esq: { x: -32, y: 5, "text-anchor": "end" }
+};
+
+function renderMapa(p) {
+  const svg = $("#mapa");
+  svg.replaceChildren();
+  const pos = Object.fromEntries(grafo.vertices.map(n => [n.id, n]));
+  const rota = p.tipo === "fim" ? caminhoAte(p, destino) : [];
+  const arestasRota = new Set(rota.slice(1).map((v, k) => chave(rota[k], v)));
+  const exame = p.aresta ? chave(p.aresta[0], p.aresta[1]) : null;
+
+  // arestas
+  for (const e of grafo.arestas) {
+    const A = pos[e.a], B = pos[e.b], k = chave(e.a, e.b);
+    let cls = "aresta";
+    if (p.anterior[e.b] === e.a || p.anterior[e.a] === e.b) cls += " arvore";
+    if (k === exame) cls += " exame";
+    if (arestasRota.has(k)) cls += " rota";
+    if (k === arestaSelecionada) cls += " selecionada";
+    const g = svgEl("g", { class: cls });
+    const linha = { x1: A.x, y1: A.y, x2: B.x, y2: B.y };
+    g.append(svgEl("line", { ...linha, class: "vis" }), svgEl("line", { ...linha, class: "hit" }));
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, larg = String(e.w).length * 9 + 14;
+    g.append(svgEl("rect", { x: mx - larg / 2, y: my - 12, width: larg, height: 24, rx: 6 }), svgEl("text", { x: mx, y: my }, e.w));
+    g.addEventListener("click", () => selecionarAresta(e));
+    svg.append(g);
+  }
+
+  // vértices
+  for (const n of grafo.vertices) {
+    let cls = "no";
+    if (p.visitado.has(n.id)) cls += " visitado";
+    else if (p.fila.includes(n.id)) cls += " fila";
+    if (p.atual === n.id) cls += " atual";
+    if (p.mudou === n.id) cls += " melhorou";
+    if (rota.includes(n.id)) cls += " rota";
+    const g = svgEl("g", { class: cls, transform: `translate(${n.x},${n.y})` });
+    if (n.id === origem) g.append(svgEl("circle", { r: 31, class: "anel-origem" }));
+    if (n.id === destino) g.append(svgEl("circle", { r: 31, class: "anel-destino" }));
+    g.append(svgEl("circle", { r: 24, class: "corpo" }), svgEl("text", { class: "d" }, fmt(p.dist[n.id])), svgEl("text", { class: "nome", "text-anchor": "middle", ...POS_NOME[n.lado || "baixo"] }, n.id));
+    g.addEventListener("pointerdown", ev => iniciarArraste(ev, n));
+    svg.append(g);
+  }
+}
+
+function renderPainel(p) {
+  $("#contador").textContent = `Passo ${iPasso + 1} de ${passos.length}`;
+  $("#btnAnterior").disabled = $("#btnInicio").disabled = iPasso === 0;
+  $("#btnProximo").disabled = $("#btnFim").disabled = iPasso === passos.length - 1;
+
+  const titulos = { inicio: "Início", visitar: "Visitar vértice", relaxar: "Relaxamento (melhorou!)", manter: "Comparação (não melhorou)", ignorar: "Vizinho já visitado", fim: "Resultado" };
+  const exp = $("#explicacao");
+  exp.className = p.tipo;
+  exp.replaceChildren(Object.assign(document.createElement("b"), { textContent: titulos[p.tipo] }), document.createTextNode(p.tipo === "fim" ? mensagemFim(p) : p.msg));
+
+  const res = $("#resultado");
+  res.style.display = p.tipo === "fim" ? "block" : "none";
+  if (p.tipo === "fim") {
+    const c = caminhoAte(p, destino);
+    res.textContent = c.length ? `✔ ${c.join(" → ")} = ${p.dist[destino]}${unidade ? " " + unidade : ""}` : `✖ ${destino} não é alcançável a partir de ${origem}`;
+  }
+
+  // fila de prioridade
+  const fila = $("#fila");
+  fila.replaceChildren();
+  if (p.fila.length === 0) fila.append(Object.assign(document.createElement("span"), { className: "vazio", textContent: "(vazia)" }));
+  for (const v of p.fila) fila.append(Object.assign(document.createElement("span"), { className: "chip", textContent: `${v}: ${p.dist[v]}` }));
+
+  // tabela
+  $("#thDist").textContent = unidade ? `Distância (${unidade})` : "Distância";
+  const tb = $("#tabela");
+  tb.replaceChildren();
+  for (const n of grafo.vertices) {
+    const tr = document.createElement("tr");
+    if (p.mudou === n.id) tr.className = "mudou"; else if (p.atual === n.id) tr.className = "atual";
+    const [st, cls] = p.visitado.has(n.id) ? ["visitado ✔", "st-visitado"] : p.fila.includes(n.id) ? ["na fila", "st-fila"] : ["não alcançado", "st-nao"];
+    for (const [txt, c] of [[n.id], [fmt(p.dist[n.id])], [p.anterior[n.id] ?? "—"], [st, cls]]) {
+      const td = document.createElement("td"); td.textContent = txt; if (c) td.className = c; tr.append(td);
+    }
+    tb.append(tr);
+  }
+
+  // histórico
+  const log = $("#log");
+  log.replaceChildren();
+  passos.slice(0, iPasso + 1).forEach((ps, k) => {
+    const li = document.createElement("li");
+    li.textContent = ps.tipo === "fim" ? mensagemFim(ps) : ps.msg;
+    if (k === iPasso) li.className = "atual";
+    li.addEventListener("click", () => irPara(k));
+    log.append(li);
+  });
+  log.scrollTop = log.scrollHeight;
+}
+
+// navegação entre os passos
+function irPara(k) { iPasso = Math.max(0, Math.min(passos.length - 1, k)); render(); }
+function parar() { clearInterval(timer); timer = null; $("#btnPlay").textContent = "▶ Reproduzir"; }
+function tocar() {
+  if (timer) return parar();
+  if (iPasso === passos.length - 1) iPasso = 0;
+  $("#btnPlay").textContent = "⏸ Pausar";
+  timer = setInterval(() => { if (iPasso >= passos.length - 1) return parar(); irPara(iPasso + 1); }, +$("#velocidade").value);
+}
+
+// mudou o grafo ou a origem: roda de novo do passo 1
+function recalcular(irProFim = false) {
+  parar();
+  atualizarSelects();
+  passos = dijkstraPassos(origem);
+  iPasso = irProFim ? passos.length - 1 : 0;
+  $("#btnCenario").style.display = exemploAtual === "ceara" && existeAresta("Baturité", "Fortaleza") ? "" : "none";
+  render();
+}
+
+// inserir e remover cidades e estradas
+function status(msg, tipo) { const s = $("#status"); s.textContent = msg; s.className = tipo; }
+const existeVertice = id => grafo.vertices.some(n => n.id === id);
+const existeAresta = (a, b) => grafo.arestas.some(e => chave(e.a, e.b) === chave(a, b));
+
+function inserirVertice(nome) {
+  nome = nome.trim();
+  if (!nome) return status("Digite um nome para o vértice.", "erro");
+  if (existeVertice(nome)) return status(`Já existe um vértice chamado ${nome}.`, "erro");
+  // procura o ponto livre mais distante dos vértices existentes
+  let melhor = { x: 350, y: 320 }, folga = -1;
+  for (let t = 0; t < 300; t++) {
+    const c = { x: 50 + Math.random() * 600, y: 40 + Math.random() * 540 };
+    const m = Math.min(...grafo.vertices.map(n => Math.hypot(n.x - c.x, n.y - c.y)), 1e9);
+    if (m > folga) { folga = m; melhor = c; }
+  }
+  grafo.vertices.push({ id: nome, ...melhor });
+  recalcular();
+  $("#arestaA").value = nome;
+  status(`Vértice ${nome} inserido. Ele ainda não tem arestas, então fica com distância ∞ até ser ligado.`, "ok");
+}
+
+function removerVertice(id) {
+  if (!existeVertice(id)) return;
+  if (grafo.vertices.length <= 1) return status("O grafo precisa ter pelo menos um vértice.", "erro");
+  const qtd = grafo.arestas.filter(e => e.a === id || e.b === id).length;
+  grafo.vertices = grafo.vertices.filter(n => n.id !== id);
+  grafo.arestas = grafo.arestas.filter(e => e.a !== id && e.b !== id);
+  if (origem === id) origem = grafo.vertices[0].id;
+  if (destino === id) destino = grafo.vertices[grafo.vertices.length - 1].id;
+  recalcular();
+  status(`Vértice ${id} removido junto com suas ${qtd} aresta(s).`, "ok");
+}
+
+function inserirAresta(a, b, pesoTexto) {
+  const w = Number(pesoTexto);
+  if (a === b) return status("Escolha dois vértices diferentes.", "erro");
+  if (pesoTexto === "" || !Number.isFinite(w)) return status("Digite um peso numérico.", "erro");
+  if (w < 0) return status("Peso negativo não é permitido: o Dijkstra só funciona com pesos ≥ 0 (para negativos usa-se Bellman-Ford).", "erro");
+  const e = grafo.arestas.find(e => chave(e.a, e.b) === chave(a, b));
+  if (e) { const antigo = e.w; e.w = w; recalcular(); return status(`Peso de ${a} ↔ ${b} alterado de ${antigo} para ${w}.`, "ok"); }
+  grafo.arestas.push({ a, b, w });
+  arestaSelecionada = chave(a, b);
+  recalcular();
+  status(`Aresta ${a} ↔ ${b} (peso ${w}) inserida.`, "ok");
+}
+
+function removerAresta(a, b, irProFim = false) {
+  if (!existeAresta(a, b)) return status(`Não existe aresta entre ${a} e ${b}.`, "erro");
+  grafo.arestas = grafo.arestas.filter(e => chave(e.a, e.b) !== chave(a, b));
+  arestaSelecionada = null;
+  recalcular(irProFim);
+  status(`Aresta ${a} ↔ ${b} removida.`, "ok");
+}
+
+function selecionarAresta(e) {
+  arestaSelecionada = chave(e.a, e.b);
+  $("#arestaA").value = e.a; $("#arestaB").value = e.b; $("#arestaPeso").value = e.w;
+  status(`Aresta ${e.a} ↔ ${e.b} selecionada (peso ${e.w}). Altere o peso ou remova.`, "");
+  render();
+}
+
+function carregarExemplo(nome) {
+  const ex = EXEMPLOS[nome];
+  exemploAtual = nome; unidade = ex.unidade; origem = ex.origem; destino = ex.destino; arestaSelecionada = null;
+  grafo = {
+    vertices: ex.vertices.map(([id, x, y, lado]) => ({ id, x, y, lado })),
+    arestas: ex.arestas.map(([a, b, w]) => ({ a, b, w }))
+  };
+  recalcular();
+  status("", "");
+}
+
+function atualizarSelects() {
+  const ids = grafo.vertices.map(n => n.id);
+  for (const [sel, valor] of [["#selOrigem", origem], ["#selDestino", destino], ["#selRemVertice"], ["#arestaA"], ["#arestaB"]]) {
+    const s = $(sel), atual = valor ?? s.value;
+    s.replaceChildren(...ids.map(id => new Option(id, id)));
+    s.value = ids.includes(atual) ? atual : ids[0];
+  }
+  if ($("#arestaA").value === $("#arestaB").value && ids.length > 1) $("#arestaB").value = ids.find(id => id !== $("#arestaA").value);
+}
+
+// arrastar as cidades com o mouse
+let arrastando = null;
+function iniciarArraste(ev, n) { arrastando = n; $("#mapa").setPointerCapture(ev.pointerId); ev.preventDefault(); }
+$("#mapa").addEventListener("pointermove", ev => {
+  if (!arrastando) return;
+  const svg = $("#mapa"), pt = svg.createSVGPoint();
+  pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  arrastando.x = Math.max(30, Math.min(670, p.x));
+  arrastando.y = Math.max(30, Math.min(590, p.y));
+  renderMapa(passos[iPasso]);
+});
+$("#mapa").addEventListener("pointerup", () => arrastando = null);
+$("#mapa").addEventListener("pointercancel", () => arrastando = null);
+
+// botões e setas do teclado
+$("#btnProximo").onclick = () => { parar(); irPara(iPasso + 1); };
+$("#btnAnterior").onclick = () => { parar(); irPara(iPasso - 1); };
+$("#btnInicio").onclick = () => { parar(); irPara(0); };
+$("#btnFim").onclick = () => { parar(); irPara(passos.length - 1); };
+$("#btnPlay").onclick = tocar;
+$("#velocidade").onchange = () => { if (timer) { parar(); tocar(); } };
+$("#selOrigem").onchange = e => { origem = e.target.value; recalcular(); };
+$("#selDestino").onchange = e => { destino = e.target.value; render(); };
+$("#btnCarregar").onclick = () => carregarExemplo($("#preset").value);
+$("#btnCenario").onclick = () => removerAresta("Baturité", "Fortaleza", true);
+$("#btnAddVertice").onclick = () => { inserirVertice($("#novoVertice").value); $("#novoVertice").value = ""; };
+$("#novoVertice").addEventListener("keydown", e => { if (e.key === "Enter") $("#btnAddVertice").click(); });
+$("#btnRemVertice").onclick = () => removerVertice($("#selRemVertice").value);
+$("#btnAddAresta").onclick = () => inserirAresta($("#arestaA").value, $("#arestaB").value, $("#arestaPeso").value);
+$("#btnRemAresta").onclick = () => removerAresta($("#arestaA").value, $("#arestaB").value);
+document.addEventListener("keydown", e => {
+  if (["INPUT", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.key === "ArrowRight") $("#btnProximo").click();
+  if (e.key === "ArrowLeft") $("#btnAnterior").click();
+});
+
+carregarExemplo("ceara");
+</script>
+</body>
+</html>
