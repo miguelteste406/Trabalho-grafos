@@ -215,6 +215,15 @@ img.photo{display:block;width:100%;height:100%;object-fit:cover}
 .up label:hover{border-color:var(--ink)}.up input{position:absolute;opacity:0;width:1px;height:1px}
 .up label:focus-within{outline:3px solid var(--sand)}
 
+.credit{font-size:13px;color:var(--muted);margin:6px 0 0}.credit a{text-decoration:underline}
+.sw .cam{width:8px!important;height:8px!important;background:var(--sand)!important;box-shadow:none!important;margin-left:-4px}
+.credits{margin-top:28px;font-size:13px;color:#a59c92}.credits summary{cursor:pointer;font-weight:700;color:#d8d2cb;min-height:44px;display:flex;align-items:center}
+.credits ul{display:grid;gap:6px;padding-left:18px;margin:6px 0 0}.credits a{text-decoration:underline}
+.ph .pa:has(.photo){background:#fff}
+.ph .pa img.photo{width:100%;height:100%;max-width:none}
+.prod:hover .ph .pa:has(.photo){transform:scale(1.06)}
+.qart .pa img.photo{width:100%}
+
 /* etiqueta do hero */
 .chip{position:absolute;z-index:3;right:8%;top:16%;border:0;background:#ffffffee;color:#111;border-radius:16px;padding:10px 14px;text-align:left;box-shadow:0 14px 30px #0003;font-size:13px;font-weight:600;line-height:1.3;transition:transform .25s}
 .chip b{display:block;font-size:15px;font-weight:900}.chip:hover{transform:translateY(-3px)}
@@ -418,6 +427,7 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
   <div><h4>Ajuda</h4><ul><li><a href="#">Trocas e devoluções</a></li><li><a href="#">Guia de tamanhos</a></li><li><a href="#">Prazos de entrega</a></li></ul></div>
   <div><h4>Contato</h4><ul><li>Instagram</li><li>WhatsApp</li><li>Atendimento ao cliente</li></ul></div>
  </div>
+ <details class="credits wrap"><summary>Créditos das fotos (Wikimedia Commons, uso livre)</summary><ul id="credits"></ul></details>
  <div class="legal">*Frete grátis e parcelamento sujeitos às condições da loja. Protótipo demonstrativo — nenhum pedido ou pagamento é processado. Marcas e modelos citados pertencem aos seus donos e aparecem apenas como simulação; preços, estoque e ilustrações são fictícios.</div>
 </footer>
 
@@ -475,7 +485,9 @@ const draw=(p,ci=0)=>{const c=p.c[ci]||p.c[0];const b=p.k==='flip'?flip(c):p.k==
 
 /* fotos reais enviadas pelo visitante (ficam só neste navegador) */
 const PH={};let db=null;
-const art=(p,ci=0)=>{const u=PH[p.id+'-'+ci];const c=p.c[ci]||p.c[0];return u?`<img class="art photo" src="${u}" alt="${p.name}, cor ${c.n}">`:draw(p,ci)};
+const IMG=/*IMG*/{"1-0": {"f": "img/1-0.jpg", "a": "HI 622", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Nike_air_Force_1_white_on_white.jpg"}, "2-1": {"f": "img/2-1.jpg", "a": "LeDroider", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Adidas_Samba_OG.jpg"}, "4-0": {"f": "img/4-0.jpg", "a": "Converse", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Converse-Chuck_70.jpg"}, "5-0": {"f": "img/5-0.jpg", "a": "LeDroider", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:New_Balance_550.jpg"}, "6-0": {"f": "img/6-0.jpg", "a": "Christian H.", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Nike_Air_Max_90_Infrared_(4805905007).jpg"}, "9-0": {"f": "img/9-0.jpg", "a": "LeDroider", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Adidas_Campus_00s.jpg"}};
+const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+const art=(p,ci=0)=>{const u=PH[p.id+'-'+ci]||IMG[p.id+'-'+ci]?.f;const c=p.c[ci]||p.c[0];return u?`<img class="art photo" src="${u}" alt="${p.name}, cor ${c.n}">`:draw(p,ci)};
 const idb=(mode,fn)=>new Promise((ok,no)=>{if(!db)return no();const t=db.transaction('ph',mode);const r=fn(t.objectStore('ph'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)});
 const openDB=()=>new Promise(ok=>{try{const r=indexedDB.open('pl-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>ok()}catch(e){ok()}});
 const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(im.src);ok(cv.toDataURL('image/jpeg',.86))};im.onerror=no;im.src=URL.createObjectURL(f)});
@@ -486,12 +498,12 @@ const P=[
 {id:1,name:"Nike Air Force 1 '07",b:'Nike',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'chunk',price:699.99,old:799.99,c:[{n:'Branco',u:'#f4f2ee',s:W,a:'#cfc8bd',l:W},{n:'Preto',u:'#1b1b1b',s:'#222',a:'#2e2e2e',l:'#3a3a3a'}]},
 {id:2,name:'Adidas Samba OG',b:'Adidas',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'low',price:599.99,old:699.99,c:[{n:'Preto e branco',u:'#1d1d1d',s:'#c79a6a',a:'#f2eee8',l:W},{n:'Branco e preto',u:'#f4f2ee',s:'#c79a6a',a:'#1b1b1b',l:W}]},
 {id:3,name:'Vans Old Skool',b:'Vans',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'low',price:399.99,old:449.99,c:[{n:'Preto',u:'#1c1c1c',s:W,a:W,l:W},{n:'Azul-marinho',u:'#1f2a44',s:W,a:W,l:W}]},
-{id:4,name:'Converse Chuck Taylor All Star Cano Alto',b:'Converse',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'high',price:349.99,old:399.99,c:[{n:'Preto',u:'#1d1d1d',s:W,a:'#1d1d1d',l:W},{n:'Vermelho',u:'#b3262d',s:W,a:'#b3262d',l:W},{n:'Branco',u:'#f4f1ea',s:W,a:'#d8d2c7'}]},
-{id:5,name:'New Balance 550',b:'New Balance',cat:'Tênis',g:['Masculino','Unissex'],k:'chunk',price:899.99,old:1099.99,c:[{n:'Branco e verde',u:'#f3f0ea',s:W,a:'#2f6b4f'},{n:'Branco e cinza',u:'#f3f0ea',s:W,a:'#8c8c8c'}]},
-{id:6,name:'Nike Air Max 90',b:'Nike',cat:'Tênis',g:['Masculino','Feminino'],k:'run',price:899.99,old:999.99,c:[{n:'Branco e vermelho',u:'#f1efea',s:W,a:'#d6383a',l:W},{n:'Preto',u:'#232323',s:'#e8e4dc',a:'#5a5a5a',l:W}]},
+{id:4,name:'Converse Chuck 70 Cano Alto',b:'Converse',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'high',price:349.99,old:399.99,c:[{n:'Preto',u:'#1d1d1d',s:W,a:'#1d1d1d',l:W},{n:'Vermelho',u:'#b3262d',s:W,a:'#b3262d',l:W},{n:'Branco',u:'#f4f1ea',s:W,a:'#d8d2c7'}]},
+{id:5,name:'New Balance 550',b:'New Balance',cat:'Tênis',g:['Masculino','Unissex'],k:'chunk',price:899.99,old:1099.99,c:[{n:'Branco e vinho',u:'#f3f0ea',s:W,a:'#7a1f2b'},{n:'Branco e verde',u:'#f3f0ea',s:W,a:'#2f6b4f'},{n:'Branco e cinza',u:'#f3f0ea',s:W,a:'#8c8c8c'}]},
+{id:6,name:'Nike Air Max 90',b:'Nike',cat:'Tênis',g:['Masculino','Feminino'],k:'run',price:899.99,old:999.99,c:[{n:'Infrared',u:'#f1efea',s:W,a:'#f0504a',l:W},{n:'Preto',u:'#232323',s:'#e8e4dc',a:'#5a5a5a',l:W}]},
 {id:7,name:'Puma Suede Classic',b:'Puma',cat:'Tênis',g:['Masculino','Unissex'],k:'low',price:449.99,old:549.99,c:[{n:'Vermelho',u:'#9e2a2b',s:W,a:W,l:W},{n:'Preto',u:'#1d1d1d',s:W,a:W,l:W}]},
 {id:8,name:'Olympikus Corre 3',b:'Olympikus',cat:'Tênis',g:['Masculino','Feminino'],k:'run',price:549.99,old:649.99,c:[{n:'Preto e laranja',u:'#202020',s:'#f2eee8',a:'#f26b2d',l:'#f26b2d'},{n:'Branco',u:'#f4f2ee',s:W,a:'#3b6fd8',l:'#3b6fd8'}]},
-{id:9,name:'Adidas Campus 00s',b:'Adidas',cat:'Tênis',g:['Feminino','Unissex'],k:'chunk',price:749.99,nw:1,c:[{n:'Cinza',u:'#8d8b88',s:W,a:W,l:W},{n:'Rosa',u:'#e8b9b0',s:W,a:W,l:W}]},
+{id:9,name:'Adidas Campus 00s',b:'Adidas',cat:'Tênis',g:['Feminino','Unissex'],k:'chunk',price:749.99,nw:1,c:[{n:'Marrom',u:'#8a4b2e',s:'#efe6d6',a:W,l:W},{n:'Cinza',u:'#8d8b88',s:W,a:W,l:W},{n:'Rosa',u:'#e8b9b0',s:W,a:W,l:W}]},
 {id:10,name:'Converse Chuck Taylor Lift Plataforma',b:'Converse',cat:'Tênis',g:['Feminino'],k:'plat',price:449.99,nw:1,c:[{n:'Branco',u:'#f5f1eb',s:W,a:'#d8d2c7'},{n:'Preto',u:'#1d1d1d',s:W,a:'#1d1d1d',l:W}]},
 {id:11,name:'Adidas Adilette Comfort',b:'Adidas',cat:'Sandálias',g:['Masculino','Feminino','Unissex'],k:'slide',price:249.99,old:299.99,c:[{n:'Preto',u:'#1d1d1d',s:'#2c2c2c',a:W},{n:'Azul',u:'#1f3a6e',s:'#2b2b2b',a:W}]},
 {id:12,name:'Havaianas Top',b:'Havaianas',cat:'Sandálias',g:['Masculino','Feminino','Unissex'],k:'flip',price:54.99,old:64.99,c:[{n:'Preto',u:'#1d1d1d',s:'#333'},{n:'Branco',u:W,s:'#ece7e0'},{n:'Rosa',u:'#e3a3ab',s:'#f3d6d8'}]},
@@ -506,10 +518,10 @@ const soldOut=(p,s)=>((p.id*7+ +s)%9)===0; // alguns números esgotados, só par
 
 /* estado */
 let saved=d&&d.cart?d:{};
-if(!saved.cart){try{saved=JSON.parse(localStorage.getItem('pl-store-2')||'{}')}catch(e){saved={}}}
+if(!saved.cart){try{saved=JSON.parse(localStorage.getItem('pl-store-3')||'{}')}catch(e){saved={}}}
 let cart=Array.isArray(saved.cart)?saved.cart.filter(l=>byId(l.id)):[],favs=new Set(saved.favs||[]),coupon=saved.coupon||'';
 let g='Todos',cat='Todos',q='',sort='rel',brand='';const pick={};
-const save=()=>{try{localStorage.setItem('pl-store-2',JSON.stringify({cart,favs:[...favs],coupon}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('pl-store-3',JSON.stringify({cart,favs:[...favs],coupon}))}catch(e){}};
 H?.snapshot?.(()=>({cart,favs:[...favs],coupon}));
 
 /* toast */
@@ -535,7 +547,7 @@ function render(){
 const renderRail=()=>{$('#rail').innerHTML=P.filter(p=>p.nw).map(card).join('')};
 const dotsOf=(p,ci)=>p.c.map((c,j)=>`<button class="dot ${j===ci?'on':''}" data-act="dot" data-j="${j}" style="--c:${c.u}" title="${c.n}" aria-label="Cor ${c.n}"></button>`).join('');
 const repaint=id=>{$$(`[data-paint][data-id="${id}"]`).forEach(el=>{const p=byId(id),ci=pick[id]||0;el.querySelector('.pa').innerHTML=art(p,ci);el.querySelectorAll('.dot').forEach((b,j)=>b.classList.toggle('on',j===ci));const f=el.querySelector('.fav');if(f){f.classList.toggle('on',favs.has(p.id));f.setAttribute('aria-pressed',favs.has(p.id))}})};
-const feat=byId(2);$('#fPrice').innerHTML=`<del>${fmt(feat.old)}</del>${fmt(feat.price)}`;$('#fArt').innerHTML=art(feat,0);$('#fDots').innerHTML=dotsOf(feat,0);
+const feat=byId(2);$('#fPrice').innerHTML=`<del>${fmt(feat.old)}</del>${fmt(feat.price)}`;pick[2]=1;$('#fArt').innerHTML=art(feat,1);$('#fDots').innerHTML=dotsOf(feat,1);
 $('#chipM').textContent=fmt(byId(1).price);$('#chipF').textContent=fmt(byId(10).price);
 const BR=[...new Set(P.map(p=>p.b))];$('#brands').innerHTML=[0,1].map(k=>BR.map(b=>`<button data-brand="${b}" ${k?'aria-hidden="true" tabindex="-1"':''}>${b}</button>`).join('')).join('');
 $('#brands').onclick=e=>{const b=e.target.closest('[data-brand]');if(!b)return;brand=b.dataset.brand;$('#brand').value=brand;setG('Todos');setC('Todos');render();go('ofertas')};
@@ -607,7 +619,7 @@ function qvRender(){const p=byId(Q.id),c=p.c[Q.ci],S=sizesOf(p);if(S.length===1)
  <div class="qinfo"><button class="x" data-close aria-label="Fechar">${ic('x')}</button>
  <div><p class="meta">${p.cat} · ${p.g.join(', ')}</p><h2>${p.name}</h2></div>
  <div><p class="price">${p.old?`<del>${fmt(p.old)}</del>`:''}${fmt(p.price)}</p><p class="inst" style="margin:0">ou 12x de ${fmt(p.price/12)} no cartão</p></div>
- <div><div class="lab">Cor <span>${c.n}</span></div><div class="sw">${p.c.map((c,j)=>`<button data-ci="${j}" class="${j===Q.ci?'on':''}" style="--c:${c.u}"><i></i>${c.n}</button>`).join('')}</div></div>
+ <div><div class="lab">Cor <span>${c.n}</span></div><div class="sw">${p.c.map((c,j)=>`<button data-ci="${j}" class="${j===Q.ci?'on':''}" style="--c:${c.u}"><i></i>${IMG[p.id+'-'+j]?'<i class="cam" aria-hidden="true"></i>':''}${c.n}</button>`).join('')}</div>${!PH[p.id+'-'+Q.ci]&&IMG[p.id+'-'+Q.ci]?`<p class="credit">Foto: ${esc(IMG[p.id+'-'+Q.ci].a)} · ${esc(IMG[p.id+'-'+Q.ci].l)} · <a href="${esc(IMG[p.id+'-'+Q.ci].u)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:(PH[p.id+'-'+Q.ci]?'':'<p class="credit">Ilustração — ainda sem foto de uso livre desta cor.</p>')}</div>
  <div id="szBox"><div class="lab">Tamanho <span>${S.length>1?'Numeração BR':''}</span></div><div class="sizes">${S.map(s=>`<button data-sz="${s}" class="${Q.size==s?'on':''}" ${S.length>1&&soldOut(p,s)?'disabled title="Esgotado"':''}>${s}</button>`).join('')}</div>
  <p class="err" id="szErr">${Q.need&&!Q.size?'Escolha seu tamanho para continuar':''}</p>${S.length>1?'<p class="tip">Ficou entre dois números? Escolha o maior.</p>':''}</div>
  <div class="up"><label>${ic('card')}${PH[p.id+'-'+Q.ci]?'Trocar foto real':'Usar foto real'}<input type="file" id="qFile" accept="image/*"></label>${PH[p.id+'-'+Q.ci]?'<button id="qNoPhoto">Voltar à ilustração</button>':''}<span>A foto vale para a cor ${c.n} e fica salva só neste navegador.</span></div>
@@ -680,8 +692,9 @@ tick();setInterval(tick,1000);
 const tl=$$('#topline span');let ti=0;setInterval(()=>{tl[ti].classList.remove('on');ti=(ti+1)%tl.length;tl[ti].classList.add('on')},3500);
 const onScroll=()=>$('#top').classList.toggle('scrolled',scrollY>80);addEventListener('scroll',onScroll,{passive:true});onScroll();
 
+$('#credits').innerHTML=Object.entries(IMG).map(([k,v])=>{const [id,ci]=k.split('-');const p=byId(id);return `<li><b>${esc(p.name)}</b> (${esc(p.c[ci].n)}) — foto de ${esc(v.a)}, ${esc(v.l)}, <a href="${esc(v.u)}" target="_blank" rel="noopener">ver original</a></li>`}).join('');
 render();renderRail();counts();
-openDB().then(()=>idb('readonly',s=>s.getAllKeys())).then(async keys=>{if(!keys||!keys.length)return;for(const k of keys){PH[k]=await idb('readonly',s=>s.get(k))}render();renderRail();$('#fArt').innerHTML=art(byId(2),pick[2]||0)}).catch(()=>{});
+openDB().then(()=>idb('readonly',s=>s.getAllKeys())).then(async keys=>{if(!keys||!keys.length)return;for(const k of keys){PH[k]=await idb('readonly',s=>s.get(k))}render();renderRail();$('#fArt').innerHTML=art(byId(2),pick[2]??1)}).catch(()=>{});
 };
 H?.ready?H.ready(start):start(H?.data??{});
 }
