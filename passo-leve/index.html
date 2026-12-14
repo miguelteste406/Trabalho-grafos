@@ -180,6 +180,46 @@ footer a:hover{color:var(--sand)}
 .pay{display:flex;gap:8px;flex-wrap:wrap}.pay span{border:1px solid #3a342e;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}
 .legal{border-top:1px solid #2a2622;margin-top:40px;padding-block:20px;font-size:13px;color:#8e867d;text-align:center}
 
+/* marcas */
+.brands{background:var(--paper);border-bottom:1px solid var(--line);overflow:hidden;padding:14px 0}
+.track{display:flex;gap:12px;width:max-content;animation:marquee 40s linear infinite}
+.brands:hover .track{animation-play-state:paused}
+.track button{border:1px solid var(--line);background:var(--card);border-radius:40px;padding:0 22px;min-height:46px;font-size:17px;font-weight:900;font-style:italic;letter-spacing:-.3px;white-space:nowrap;transition:.2s}
+.track button:hover{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* destaque */
+.feat{background:light-dark(#f4e8d9,#211b16)}
+.fg{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
+.feat .kicker{color:#8a6c50}
+.feat h2{font-size:clamp(34px,4.6vw,60px);line-height:1;margin:10px 0 14px;font-weight:900;font-style:italic;letter-spacing:-1.5px}
+.feat p.lead{font-size:17px;max-width:44ch;margin:0 0 18px}
+.feat .price{font-size:30px;margin:0 0 20px}
+.fbtns{display:flex;gap:10px;flex-wrap:wrap}.fbtns .big{width:auto;padding:0 26px}
+.fart{position:relative;display:grid;place-items:center}
+.fart:before{content:"";position:absolute;width:80%;aspect-ratio:1;border-radius:50%;background:light-dark(#fff,#3a3029);opacity:.8}
+.fart .pa{position:relative;width:100%;transition:transform .5s}
+.fart:hover .pa{transform:rotate(-5deg) scale(1.04)}
+.feat .dots{justify-content:center;margin:8px 0 0;position:relative;z-index:1}
+.feat .dot{width:44px;height:44px}.feat .dot:before{width:26px;height:26px}
+
+/* fotos reais */
+.pa:has(.photo){width:100%!important;height:100%;display:block}
+img.photo{display:block;width:100%;height:100%;object-fit:cover}
+.ph .pa:has(.photo){position:absolute;inset:0}
+.qart .pa:has(.photo){height:auto}.qart img.photo{max-height:460px;object-fit:contain;border-radius:16px}
+.fart img.photo{border-radius:28px;aspect-ratio:4/3;object-fit:cover;box-shadow:0 30px 60px #0003}
+.thumb img.photo,.sugg img.photo{aspect-ratio:4/3;border-radius:8px}.sugg img.photo{width:64px;height:48px}
+.up{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.up label,.up button{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--muted);border-radius:12px;padding:0 14px;min-height:44px;font-weight:700;font-size:13px;color:var(--ink);background:none;cursor:pointer}
+.up label:hover{border-color:var(--ink)}.up input{position:absolute;opacity:0;width:1px;height:1px}
+.up label:focus-within{outline:3px solid var(--sand)}
+
+/* etiqueta do hero */
+.chip{position:absolute;z-index:3;right:8%;top:16%;border:0;background:#ffffffee;color:#111;border-radius:16px;padding:10px 14px;text-align:left;box-shadow:0 14px 30px #0003;font-size:13px;font-weight:600;line-height:1.3;transition:transform .25s}
+.chip b{display:block;font-size:15px;font-weight:900}.chip:hover{transform:translateY(-3px)}
+.women .chip{background:#111;color:#fff}
+
 /* gaveta e modais */
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
 dialog::backdrop{background:#000a}
@@ -263,7 +303,7 @@ dialog::backdrop{background:#000a}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 
 @media(max-width:1000px){.rail{grid-auto-columns:minmax(240px,calc((100% - 36px)/3))}.fgrid{grid-template-columns:1fr 1fr}}
-@media(max-width:900px){header{gap:16px}.mark,.bdiv{display:none}.act .t{display:none}
+@media(max-width:900px){.fg{grid-template-columns:1fr}.fart{order:-1}header{gap:16px}.mark,.bdiv{display:none}.act .t{display:none}
 .hp{min-height:380px}.hc{width:60%}.hv{width:66%;right:-14%}
 .svc{grid-template-columns:repeat(2,minmax(0,1fr))}.svc div{border:0;justify-content:flex-start}
 .news .wrap{grid-template-columns:1fr}}
@@ -280,10 +320,10 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
 .info{padding:12px}.info h3{font-size:14px}.price{font-size:18px}.add .ic{display:none}
 .rail{grid-auto-columns:78%}
 .qvg{grid-template-columns:1fr}.qart{min-height:220px;padding:20px}.qinfo{padding:20px}.qinfo h2{font-size:24px}
-.drawer{border-radius:0}.fgrid{grid-template-columns:1fr 1fr;gap:24px}
+.drawer{border-radius:0}.chip{display:none}.fgrid{grid-template-columns:1fr 1fr;gap:24px}
 .bar{flex-direction:column;align-items:stretch}.tools{justify-content:space-between}.tools select{flex:1 1 140px}.tools span{flex-basis:100%}}
 @media(max-width:400px){.grid{gap:8px}.info{padding:10px}.dots{margin-left:-8px}.dot{width:28px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.track{flex-wrap:wrap;width:auto;padding:0 16px}.track [aria-hidden]{display:none}*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -315,8 +355,8 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
 
 <main id="inicio">
 <div class="hero">
- <article class="hp men"><div class="hc"><div class="kicker">Coleção Passo Leve</div><h1>MASCULINO</h1><p>Estilo, conforto e atitude em cada passo.</p><button class="cta" data-hero="Masculino">Ver produtos <i data-i="arrow"></i></button></div><div class="hv" id="hvM"></div><div class="tagline">Seu estilo, do seu jeito.</div></article>
- <article class="hp women"><div class="hc"><div class="kicker">Coleção Passo Leve</div><h1>FEMININO</h1><p>Beleza, conforto e estilo em cada detalhe.</p><button class="cta" data-hero="Feminino">Ver produtos <i data-i="arrow"></i></button></div><div class="hv" id="hvF"></div></article>
+ <article class="hp men"><div class="hc"><div class="kicker">Coleção Passo Leve</div><h1>MASCULINO</h1><p>Estilo, conforto e atitude em cada passo.</p><button class="cta" data-hero="Masculino">Ver produtos <i data-i="arrow"></i></button></div><div class="hv" id="hvM"></div><button class="chip" data-act="qv" data-id="1"><b>Nike Air Force 1 '07</b><span id="chipM"></span></button><div class="tagline">Seu estilo, do seu jeito.</div></article>
+ <article class="hp women"><div class="hc"><div class="kicker">Coleção Passo Leve</div><h1>FEMININO</h1><p>Beleza, conforto e estilo em cada detalhe.</p><button class="cta" data-hero="Feminino">Ver produtos <i data-i="arrow"></i></button></div><div class="hv" id="hvF"></div><button class="chip" data-act="qv" data-id="10"><b>Chuck Taylor Lift</b><span id="chipF"></span></button></article>
 </div>
 
 <div class="svc">
@@ -326,6 +366,8 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
  <div><i data-i="chat"></i><span><strong>Atendimento rápido</strong><small>via WhatsApp</small></span></div>
 </div>
 
+<div class="brands" aria-label="Marcas"><div class="track" id="brands"></div></div>
+
 <section id="ofertas" class="wrap">
  <div class="sh"><h2 id="title">Ofertas da semana</h2><span class="rule"></span><div class="timer" aria-label="Tempo restante das ofertas"><i data-i="clock"></i>Termina em <b id="tD">0d</b><b id="tH">00</b><b id="tM">00</b><b id="tS">00</b></div></div>
  <div class="bar">
@@ -334,12 +376,20 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
  </div>
  <div class="filters" id="filters" style="margin-bottom:22px"><button class="filter on" data-c="Todos">Todos</button><button class="filter" data-c="Tênis">Tênis</button><button class="filter" data-c="Sandálias">Sandálias</button><button class="filter" data-c="Acessórios">Acessórios</button></div>
  <div class="grid" id="grid"></div>
- <p class="tip" style="margin-top:14px">Catálogo de simulação: modelos reais com preços e estoque fictícios.</p>
+ <p class="tip" style="margin-top:14px">Catálogo de simulação: modelos reais com preços e estoque fictícios. Tem as fotos dos produtos? Abra “Ver rápido” e toque em “Usar foto real”.</p>
 </section>
 
 <section id="categorias" class="wrap" style="padding-top:0">
  <div class="sh"><h2>Compre por categoria</h2><span class="rule"></span></div>
  <div class="cats" id="cats"></div>
+</section>
+
+<section class="feat" data-id="2" data-paint>
+ <div class="wrap fg">
+  <div><div class="kicker">Destaque da semana</div><h2>Adidas Samba OG</h2><p class="lead">Cabedal de couro, sola de borracha cor de mel e o perfil baixo que virou clássico das ruas.</p><p class="price" id="fPrice"></p>
+   <div class="fbtns"><button class="big" data-act="add">Escolher tamanho</button><button class="ghost" data-act="qv">Ver detalhes</button></div></div>
+  <div><div class="fart"><div class="pa" id="fArt"></div></div><div class="dots" id="fDots"></div></div>
+ </div>
 </section>
 
 <section id="novos" class="novos">
@@ -421,7 +471,14 @@ function cap(c){return shadow+`<path d="M118 84 C150 76 186 80 194 92 C172 98 14
 function bag(c){return shadow+`<path d="M78 26 C78 6 126 6 126 26" stroke="${c.a}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="52" y="22" width="100" height="86" rx="26" fill="${c.u}"/><rect x="66" y="60" width="72" height="40" rx="12" fill="${c.a}"/><path d="M74 68 L130 68" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 3"/><rect x="96" y="74" width="12" height="5" rx="2" fill="#c9a86a"/><path d="M62 40 C66 30 76 26 88 26" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 50 L44 96" stroke="${c.a}" stroke-width="6" stroke-linecap="round"/>`}
 function flip(c){return shadow+`<path d="M14 94 L190 94 C197 94 197 106 190 106 L20 106 C10 106 8 94 14 94Z" fill="${c.s}"/><rect x="14" y="102" width="178" height="4" rx="2" fill="#000" opacity=".15"/><path d="M158 94 C150 68 116 62 96 94" stroke="${c.u}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="157" cy="92" r="4" fill="${c.u}"/>`}
 function biz(c){return shadow+`<path d="M12 90 L190 90 C198 90 198 106 190 106 L20 106 C8 106 6 90 12 90Z" fill="${c.s}"/><path d="M14 90 L192 90" stroke="#6b5440" stroke-width="3"/><rect x="14" y="101" width="178" height="5" rx="2.5" fill="#3b2f26"/><path d="M54 90 C58 58 104 58 110 90" stroke="${c.u}" stroke-width="15" fill="none"/><path d="M122 90 C126 62 164 62 170 90" stroke="${c.u}" stroke-width="15" fill="none"/><rect x="92" y="64" width="9" height="12" rx="2" fill="none" stroke="#c9a86a" stroke-width="2.5"/><rect x="155" y="67" width="9" height="12" rx="2" fill="none" stroke="#c9a86a" stroke-width="2.5"/>`}
-const art=(p,ci=0)=>{const c=p.c[ci]||p.c[0];const b=p.k==='flip'?flip(c):p.k==='biz'?biz(c):p.k==='slide'?slide(c):p.k==='sandal'?sandal(c):p.k==='cap'?cap(c):p.k==='bag'?bag(c):shoe(c,p.k);return `<svg class="art" viewBox="0 0 200 118" role="img" aria-label="${p.name}, cor ${c.n}">${b}</svg>`};
+const draw=(p,ci=0)=>{const c=p.c[ci]||p.c[0];const b=p.k==='flip'?flip(c):p.k==='biz'?biz(c):p.k==='slide'?slide(c):p.k==='sandal'?sandal(c):p.k==='cap'?cap(c):p.k==='bag'?bag(c):shoe(c,p.k);return `<svg class="art" viewBox="0 0 200 118" role="img" aria-label="${p.name}, cor ${c.n}">${b}</svg>`};
+
+/* fotos reais enviadas pelo visitante (ficam só neste navegador) */
+const PH={};let db=null;
+const art=(p,ci=0)=>{const u=PH[p.id+'-'+ci];const c=p.c[ci]||p.c[0];return u?`<img class="art photo" src="${u}" alt="${p.name}, cor ${c.n}">`:draw(p,ci)};
+const idb=(mode,fn)=>new Promise((ok,no)=>{if(!db)return no();const t=db.transaction('ph',mode);const r=fn(t.objectStore('ph'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)});
+const openDB=()=>new Promise(ok=>{try{const r=indexedDB.open('pl-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>ok()}catch(e){ok()}});
+const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(im.src);ok(cv.toDataURL('image/jpeg',.86))};im.onerror=no;im.src=URL.createObjectURL(f)});
 
 /* catálogo */
 const W='#ffffff';
@@ -459,8 +516,8 @@ H?.snapshot?.(()=>({cart,favs:[...favs],coupon}));
 let tt;const toast=(msg,label='',fn=null)=>{$('#tMsg').textContent=msg;const b=$('#tBtn');b.textContent=label;b.onclick=()=>{fn&&fn();$('#toast').classList.remove('on')};$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),label?4200:2200)};
 
 /* cartões */
-const card=(p,i)=>{const ci=pick[p.id]||0;return `<article class="prod" data-id="${p.id}" style="--d:${i*45}ms">
-<div class="ph"><div class="art">${art(p,ci)}</div>${p.old?`<span class="badge">-${off(p)}%</span>`:''}${p.nw?'<span class="badge new">Novo</span>':''}
+const card=(p,i)=>{const ci=pick[p.id]||0;return `<article class="prod" data-paint data-id="${p.id}" style="--d:${i*45}ms">
+<div class="ph"><div class="art pa">${art(p,ci)}</div>${p.old?`<span class="badge">-${off(p)}%</span>`:''}${p.nw?'<span class="badge new">Novo</span>':''}
 <button class="fav ${favs.has(p.id)?'on':''}" data-act="fav" aria-pressed="${favs.has(p.id)}" aria-label="Favoritar ${p.name}">${ic('heart')}</button>
 <button class="qv" data-act="qv">${ic('eye')}Ver rápido</button></div>
 <div class="info"><div class="dots">${p.c.map((c,j)=>`<button class="dot ${j===ci?'on':''}" data-act="dot" data-j="${j}" style="--c:${c.u}" title="${c.n}" aria-label="Cor ${c.n}"></button>`).join('')}</div>
@@ -476,11 +533,16 @@ function render(){
  $('#grid').innerHTML=L.length?L.map(card).join(''):`<div class="empty"><b>Nenhum produto encontrado</b>Tente outra categoria ou limpe a busca.<br><button class="ghost" data-act="reset">Limpar filtros</button></div>`;
 }
 const renderRail=()=>{$('#rail').innerHTML=P.filter(p=>p.nw).map(card).join('')};
-const repaint=id=>{$$(`.prod[data-id="${id}"]`).forEach(el=>{const p=byId(id),ci=pick[id]||0;el.querySelector('.ph .art').innerHTML=art(p,ci);el.querySelectorAll('.dot').forEach((b,j)=>b.classList.toggle('on',j===ci));const f=el.querySelector('.fav');f.classList.toggle('on',favs.has(p.id));f.setAttribute('aria-pressed',favs.has(p.id))})};
+const dotsOf=(p,ci)=>p.c.map((c,j)=>`<button class="dot ${j===ci?'on':''}" data-act="dot" data-j="${j}" style="--c:${c.u}" title="${c.n}" aria-label="Cor ${c.n}"></button>`).join('');
+const repaint=id=>{$$(`[data-paint][data-id="${id}"]`).forEach(el=>{const p=byId(id),ci=pick[id]||0;el.querySelector('.pa').innerHTML=art(p,ci);el.querySelectorAll('.dot').forEach((b,j)=>b.classList.toggle('on',j===ci));const f=el.querySelector('.fav');if(f){f.classList.toggle('on',favs.has(p.id));f.setAttribute('aria-pressed',favs.has(p.id))}})};
+const feat=byId(2);$('#fPrice').innerHTML=`<del>${fmt(feat.old)}</del>${fmt(feat.price)}`;$('#fArt').innerHTML=art(feat,0);$('#fDots').innerHTML=dotsOf(feat,0);
+$('#chipM').textContent=fmt(byId(1).price);$('#chipF').textContent=fmt(byId(10).price);
+const BR=[...new Set(P.map(p=>p.b))];$('#brands').innerHTML=[0,1].map(k=>BR.map(b=>`<button data-brand="${b}" ${k?'aria-hidden="true" tabindex="-1"':''}>${b}</button>`).join('')).join('');
+$('#brands').onclick=e=>{const b=e.target.closest('[data-brand]');if(!b)return;brand=b.dataset.brand;$('#brand').value=brand;setG('Todos');setC('Todos');render();go('ofertas')};
 
 /* categorias */
 $('#cats').innerHTML=[['Tênis',2,0],['Sandálias',11,0],['Acessórios',15,0]].map(([n,id,ci])=>`<button class="cat" data-cat="${n}">${art(byId(id),ci)}<b>${n}</b><span>${P.filter(p=>p.cat===n).length} produtos ${ic('arrow')}</span></button>`).join('');
-$('#hvM').innerHTML=art(byId(1),0);$('#hvF').innerHTML=art(byId(10),1);
+$('#hvM').innerHTML=draw(byId(1),0);$('#hvF').innerHTML=draw(byId(10),1);
 
 /* filtros */
 const setG=v=>{g=v;$$('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.g===v))};
@@ -548,13 +610,16 @@ function qvRender(){const p=byId(Q.id),c=p.c[Q.ci],S=sizesOf(p);if(S.length===1)
  <div><div class="lab">Cor <span>${c.n}</span></div><div class="sw">${p.c.map((c,j)=>`<button data-ci="${j}" class="${j===Q.ci?'on':''}" style="--c:${c.u}"><i></i>${c.n}</button>`).join('')}</div></div>
  <div id="szBox"><div class="lab">Tamanho <span>${S.length>1?'Numeração BR':''}</span></div><div class="sizes">${S.map(s=>`<button data-sz="${s}" class="${Q.size==s?'on':''}" ${S.length>1&&soldOut(p,s)?'disabled title="Esgotado"':''}>${s}</button>`).join('')}</div>
  <p class="err" id="szErr">${Q.need&&!Q.size?'Escolha seu tamanho para continuar':''}</p>${S.length>1?'<p class="tip">Ficou entre dois números? Escolha o maior.</p>':''}</div>
+ <div class="up"><label>${ic('card')}${PH[p.id+'-'+Q.ci]?'Trocar foto real':'Usar foto real'}<input type="file" id="qFile" accept="image/*"></label>${PH[p.id+'-'+Q.ci]?'<button id="qNoPhoto">Voltar à ilustração</button>':''}<span>A foto vale para a cor ${c.n} e fica salva só neste navegador.</span></div>
  <div class="qrow"><div class="qty"><button data-q="-1" aria-label="Menos">−</button><span>${Q.qty}</span><button data-q="1" aria-label="Mais">+</button></div>
  <button class="big" id="qAdd">${ic('bag')}Adicionar · ${fmt(p.price*Q.qty)}</button>
  <button class="qfav ${favs.has(p.id)?'on':''}" id="qFav" aria-label="Favoritar" aria-pressed="${favs.has(p.id)}">${ic('heart')}</button></div></div>`}
+qv.addEventListener('change',async e=>{if(e.target.id!=='qFile')return;const f=e.target.files[0];if(!f)return;try{const u=await shrink(f),k=Q.id+'-'+Q.ci;PH[k]=u;idb('readwrite',s=>s.put(u,k)).catch(()=>{});repaint(Q.id);renderRail();qvRender();toast('Foto aplicada ao produto')}catch(err){toast('Não deu para ler essa imagem')}});
 qv.addEventListener('click',e=>{if(e.target===qv)return qv.close();const t=e.target.closest('button');if(!t)return;
  if(t.dataset.ci){Q.ci=+t.dataset.ci;pick[Q.id]=Q.ci;repaint(Q.id);qvRender()}
  else if(t.dataset.sz){Q.size=isNaN(t.dataset.sz)?t.dataset.sz:+t.dataset.sz;qvRender()}
  else if(t.dataset.q){Q.qty=Math.max(1,Math.min(9,Q.qty+ +t.dataset.q));qvRender()}
+ else if(t.id==='qNoPhoto'){const k=Q.id+'-'+Q.ci;delete PH[k];idb('readwrite',s=>s['delete'](k)).catch(()=>{});repaint(Q.id);renderRail();qvRender()}
  else if(t.id==='qFav'){toggleFav(Q.id);qvRender()}
  else if(t.id==='qAdd'){if(!Q.size){Q.need=true;qvRender();const b=$('#szBox');b.classList.add('shake');return}
   const a=$('#qArt'),r=a.getBoundingClientRect(),h=a.innerHTML;qv.close();addItem(Q.id,Q.ci,Q.size,Q.qty,r,h)}});
@@ -616,6 +681,7 @@ const tl=$$('#topline span');let ti=0;setInterval(()=>{tl[ti].classList.remove('
 const onScroll=()=>$('#top').classList.toggle('scrolled',scrollY>80);addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 render();renderRail();counts();
+openDB().then(()=>idb('readonly',s=>s.getAllKeys())).then(async keys=>{if(!keys||!keys.length)return;for(const k of keys){PH[k]=await idb('readonly',s=>s.get(k))}render();renderRail();$('#fArt').innerHTML=art(byId(2),pick[2]||0)}).catch(()=>{});
 };
 H?.ready?H.ready(start):start(H?.data??{});
 }
