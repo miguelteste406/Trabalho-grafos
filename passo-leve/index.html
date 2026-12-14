@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Passo Leve Store</title>
-<meta name="claude:search" content="Loja virtual de calçados e acessórios Passo Leve Store, com coleções masculina, feminina e unissex. O visitante filtra e ordena produtos, troca a cor dos tênis ilustrados, escolhe tamanho numa visualização rápida, favorita itens e monta um carrinho com cupom e barra de frete grátis. Visual preto e areia com rosa claro, estilo vitrine de e-commerce de tênis.">
+<meta name="claude:search" content="Protótipo de loja virtual de calçados Passo Leve Store com um catálogo de simulação de modelos reais de tênis, sandálias e acessórios de marcas conhecidas, com preços fictícios. O visitante filtra por gênero, categoria e marca, troca a cor dos produtos ilustrados, escolhe tamanho numa visualização rápida, favorita itens e monta um carrinho com cupom e barra de frete grátis. Visual preto e areia com rosa claro, estilo vitrine de e-commerce.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
 <style>
@@ -101,7 +101,7 @@ section{padding-block:clamp(28px,4vw,56px)}
 .tab.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 .filter{border:1px solid var(--line);background:none;border-radius:30px;padding:0 16px;min-height:40px;font-size:13px;font-weight:700;transition:.2s}
 .filter.on,.filter:hover{background:var(--cream);border-color:var(--sand);color:#111}
-.tools{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
 select{border:1px solid var(--line);background:var(--card);border-radius:30px;padding:0 14px;min-height:44px;font-size:14px;font-weight:600}
 
 /* produtos */
@@ -281,7 +281,7 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
 .rail{grid-auto-columns:78%}
 .qvg{grid-template-columns:1fr}.qart{min-height:220px;padding:20px}.qinfo{padding:20px}.qinfo h2{font-size:24px}
 .drawer{border-radius:0}.fgrid{grid-template-columns:1fr 1fr;gap:24px}
-.bar{flex-direction:column;align-items:stretch}.tools{justify-content:space-between}}
+.bar{flex-direction:column;align-items:stretch}.tools{justify-content:space-between}.tools select{flex:1 1 140px}.tools span{flex-basis:100%}}
 @media(max-width:400px){.grid{gap:8px}.info{padding:10px}.dots{margin-left:-8px}.dot{width:28px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
@@ -292,7 +292,7 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
 <div class="top" id="top">
 <header>
  <a class="brand" href="#inicio" aria-label="Passo Leve Store, início"><span class="mark">PL</span><span class="bdiv"></span><span class="bname">PASSO LEVE<small>STORE</small></span></a>
- <div class="search"><label><i data-i="search"></i><input id="q" type="search" placeholder="O que você está procurando?" autocomplete="off" aria-label="Buscar produtos"><kbd>/</kbd></label><div class="sugg" id="sugg" role="listbox"></div></div>
+ <div class="search"><label><i data-i="search"></i><input id="q" type="search" placeholder="Busque por Nike, Vans, Havaianas…" autocomplete="off" aria-label="Buscar produtos"><kbd>/</kbd></label><div class="sugg" id="sugg" role="listbox"></div></div>
  <div class="acts">
   <button class="act" id="acc"><i data-i="user"></i><span class="t">Minha conta</span></button>
   <button class="act" id="favBtn" aria-label="Favoritos"><i data-i="heart"></i><span class="count" id="favCount"></span><span class="t">Favoritos</span></button>
@@ -330,10 +330,11 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
  <div class="sh"><h2 id="title">Ofertas da semana</h2><span class="rule"></span><div class="timer" aria-label="Tempo restante das ofertas"><i data-i="clock"></i>Termina em <b id="tD">0d</b><b id="tH">00</b><b id="tM">00</b><b id="tS">00</b></div></div>
  <div class="bar">
   <div class="tabs" id="tabs"><button class="tab on" data-g="Todos">Todos</button><button class="tab" data-g="Masculino">Masculino</button><button class="tab" data-g="Feminino">Feminino</button><button class="tab" data-g="Unissex">Unissex</button></div>
-  <div class="tools"><span id="found"></span><select id="sort" aria-label="Ordenar"><option value="rel">Mais relevantes</option><option value="low">Menor preço</option><option value="high">Maior preço</option><option value="off">Maior desconto</option></select></div>
+  <div class="tools"><span id="found"></span><select id="brand" aria-label="Marca"></select><select id="sort" aria-label="Ordenar"><option value="rel">Mais relevantes</option><option value="low">Menor preço</option><option value="high">Maior preço</option><option value="off">Maior desconto</option></select></div>
  </div>
  <div class="filters" id="filters" style="margin-bottom:22px"><button class="filter on" data-c="Todos">Todos</button><button class="filter" data-c="Tênis">Tênis</button><button class="filter" data-c="Sandálias">Sandálias</button><button class="filter" data-c="Acessórios">Acessórios</button></div>
  <div class="grid" id="grid"></div>
+ <p class="tip" style="margin-top:14px">Catálogo de simulação: modelos reais com preços e estoque fictícios.</p>
 </section>
 
 <section id="categorias" class="wrap" style="padding-top:0">
@@ -345,7 +346,7 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
  <div class="wrap">
   <div class="sh"><h2>Lançamentos</h2><span class="rule"></span><div class="navs"><button id="prev" aria-label="Anterior"><i data-i="left"></i></button><button id="next" aria-label="Próximo"><i data-i="right"></i></button></div></div>
   <div class="rail" id="rail" tabindex="0" aria-label="Lançamentos"></div>
-  <p class="note">Lançamentos e preços de exemplo para este protótipo.</p>
+  <p class="note">Marcas e modelos reais usados só para simulação. Preços, estoque e ilustrações não são oficiais.</p>
  </div>
 </section>
 
@@ -367,7 +368,7 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
   <div><h4>Ajuda</h4><ul><li><a href="#">Trocas e devoluções</a></li><li><a href="#">Guia de tamanhos</a></li><li><a href="#">Prazos de entrega</a></li></ul></div>
   <div><h4>Contato</h4><ul><li>Instagram</li><li>WhatsApp</li><li>Atendimento ao cliente</li></ul></div>
  </div>
- <div class="legal">*Frete grátis e parcelamento sujeitos às condições da loja. Protótipo demonstrativo — nenhum pedido ou pagamento é processado.</div>
+ <div class="legal">*Frete grátis e parcelamento sujeitos às condições da loja. Protótipo demonstrativo — nenhum pedido ou pagamento é processado. Marcas e modelos citados pertencem aos seus donos e aparecem apenas como simulação; preços, estoque e ilustrações são fictícios.</div>
 </footer>
 
 <dialog class="drawer" id="drawer" aria-label="Carrinho e favoritos">
@@ -398,13 +399,13 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ilustrações */
 const shadow='<ellipse cx="102" cy="110" rx="86" ry="5" fill="#000" opacity=".16"/>';
 function shoe(c,v){
- const hi=v==='high',pf=v==='plat',run=v==='run',m=pf?82:92,t=hi?18:40,g=106,lc=c.l||c.s;
+ const hi=v==='high',pf=v==='plat',run=v==='run',m=pf?82:v==='chunk'?87:92,t=hi?18:40,g=106,lc=c.l||c.s;
  const tg=hi?14:32;
  return shadow+
  `<path d="M10 ${m} L194 ${m} C199 ${m} 199 ${g} 190 ${g} L18 ${g} C6 ${g} 5 ${m} 10 ${m}Z" fill="${c.s}"/>`+
  `<path d="M12 ${g-5} L192 ${g-5} C192 ${g} 190 ${g} 188 ${g} L18 ${g} C13 ${g} 12 ${g-2} 12 ${g-5}Z" fill="${c.a}" opacity=".85"/>`+
  (pf?`<path d="M10 ${m+9} L196 ${m+9}" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`:'')+
- `<path d="M16 ${m} C11 ${t+30} 13 ${t+8} 34 ${t} C52 ${t-4} 70 ${t+10} 88 ${t+8} L100 ${tg} C108 ${tg-2} 116 ${tg+2} 116 ${tg+10} C124 ${hi?44:54} 138 ${hi?58:60} 160 ${m-24} C182 ${m-20} 195 ${m-10} 193 ${m} Z" fill="${c.u}"/>`+
+ `<path d="M16 ${m} C11 ${t+30} 13 ${t+8} 34 ${t} C52 ${t-4} 70 ${t+10} 88 ${t+8} L100 ${tg} C108 ${tg-2} 116 ${tg+2} 116 ${tg+10} C124 ${hi?44:54} 138 ${hi?58:60} 160 ${m-24} C182 ${m-20} 195 ${m-10} 193 ${m} Z" fill="${c.u}" stroke="#000" stroke-opacity=".14" stroke-width="1.5"/>`+
  `<path d="M148 ${m} C148 ${m-14} 158 ${m-23} 168 ${m-22} C184 ${m-19} 195 ${m-10} 193 ${m} Z" fill="#000" opacity=".07"/>`+
  `<path d="M16 ${m-4} C11 ${t+30} 13 ${t+10} 30 ${t+2} L38 ${t+5} C25 ${t+14} 22 ${t+34} 26 ${m-4}Z" fill="${c.a}"/>`+
  `<path d="M36 ${t+1} C52 ${t-3} 70 ${t+11} 88 ${t+9}" stroke="#000" stroke-opacity=".25" stroke-width="4" fill="none" stroke-linecap="round"/>`+
@@ -418,23 +419,28 @@ function slide(c){return shadow+`<rect x="12" y="86" width="182" height="20" rx=
 function sandal(c){return shadow+`<path d="M14 92 L190 92 C196 92 196 104 190 104 L30 104 C22 104 18 108 16 104 C12 98 10 92 14 92Z" fill="${c.s}"/><rect x="18" y="100" width="172" height="5" rx="2.5" fill="#000" opacity=".12"/><path d="M84 92 C92 62 128 60 136 92" stroke="${c.u}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M146 92 C152 72 174 72 180 92" stroke="${c.u}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M26 90 C24 62 56 54 78 72" stroke="${c.u}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="74" cy="70" r="4.5" fill="#c9a86a"/>`}
 function cap(c){return shadow+`<path d="M118 84 C150 76 186 80 194 92 C172 98 140 96 114 90Z" fill="${c.a}"/><path d="M34 90 C30 40 80 22 116 32 C146 40 158 66 150 90 Z" fill="${c.u}"/><path d="M92 28 C100 46 104 70 104 90" stroke="#000" stroke-opacity=".15" stroke-width="2" fill="none"/><path d="M60 36 C58 54 60 74 66 90" stroke="#000" stroke-opacity=".12" stroke-width="2" fill="none"/><path d="M34 90 L150 90" stroke="#000" stroke-opacity=".2" stroke-width="4"/><circle cx="96" cy="28" r="5" fill="${c.a}"/><path d="M46 70 C46 50 64 38 82 36" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>`}
 function bag(c){return shadow+`<path d="M78 26 C78 6 126 6 126 26" stroke="${c.a}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="52" y="22" width="100" height="86" rx="26" fill="${c.u}"/><rect x="66" y="60" width="72" height="40" rx="12" fill="${c.a}"/><path d="M74 68 L130 68" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 3"/><rect x="96" y="74" width="12" height="5" rx="2" fill="#c9a86a"/><path d="M62 40 C66 30 76 26 88 26" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 50 L44 96" stroke="${c.a}" stroke-width="6" stroke-linecap="round"/>`}
-const art=(p,ci=0)=>{const c=p.c[ci]||p.c[0];const b=p.k==='slide'?slide(c):p.k==='sandal'?sandal(c):p.k==='cap'?cap(c):p.k==='bag'?bag(c):shoe(c,p.k);return `<svg class="art" viewBox="0 0 200 118" role="img" aria-label="${p.name}, cor ${c.n}">${b}</svg>`};
+function flip(c){return shadow+`<path d="M14 94 L190 94 C197 94 197 106 190 106 L20 106 C10 106 8 94 14 94Z" fill="${c.s}"/><rect x="14" y="102" width="178" height="4" rx="2" fill="#000" opacity=".15"/><path d="M158 94 C150 68 116 62 96 94" stroke="${c.u}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="157" cy="92" r="4" fill="${c.u}"/>`}
+function biz(c){return shadow+`<path d="M12 90 L190 90 C198 90 198 106 190 106 L20 106 C8 106 6 90 12 90Z" fill="${c.s}"/><path d="M14 90 L192 90" stroke="#6b5440" stroke-width="3"/><rect x="14" y="101" width="178" height="5" rx="2.5" fill="#3b2f26"/><path d="M54 90 C58 58 104 58 110 90" stroke="${c.u}" stroke-width="15" fill="none"/><path d="M122 90 C126 62 164 62 170 90" stroke="${c.u}" stroke-width="15" fill="none"/><rect x="92" y="64" width="9" height="12" rx="2" fill="none" stroke="#c9a86a" stroke-width="2.5"/><rect x="155" y="67" width="9" height="12" rx="2" fill="none" stroke="#c9a86a" stroke-width="2.5"/>`}
+const art=(p,ci=0)=>{const c=p.c[ci]||p.c[0];const b=p.k==='flip'?flip(c):p.k==='biz'?biz(c):p.k==='slide'?slide(c):p.k==='sandal'?sandal(c):p.k==='cap'?cap(c):p.k==='bag'?bag(c):shoe(c,p.k);return `<svg class="art" viewBox="0 0 200 118" role="img" aria-label="${p.name}, cor ${c.n}">${b}</svg>`};
 
 /* catálogo */
 const W='#ffffff';
 const P=[
-{id:1,name:'Tênis Street Classic',cat:'Tênis',g:['Masculino','Unissex'],k:'low',price:129.9,old:159.9,c:[{n:'Preto',u:'#1d1d1d',s:'#f2eee8',a:'#d9b995',l:'#f2eee8'},{n:'Branco',u:'#f2eee8',s:W,a:'#1b1b1b'},{n:'Areia',u:'#d9b995',s:'#f7f1e8',a:'#6b4e36',l:W}]},
-{id:2,name:'Tênis Casual Clean',cat:'Tênis',g:['Feminino','Unissex'],k:'low',price:119.9,old:149.9,c:[{n:'Off-white',u:'#efe7dc',s:W,a:'#b9927a'},{n:'Cinza',u:'#9b9996',s:'#f3f1ee',a:'#2b2b2b',l:W}]},
-{id:3,name:'Slide Urban Comfort',cat:'Sandálias',g:['Masculino','Feminino','Unissex'],k:'slide',price:49.9,old:59.9,c:[{n:'Preto',u:'#1f1f1f',s:'#3a3a3a',a:'#d9b995'},{n:'Areia',u:'#d9b995',s:'#efe3d3',a:'#111'},{n:'Rosa',u:'#e9b9ad',s:'#f6e6e0',a:'#7a4a3f'}]},
-{id:4,name:'Tênis Rosa Soft',cat:'Tênis',g:['Feminino'],k:'run',price:139.9,old:169.9,c:[{n:'Rosa',u:'#efc3b8',s:W,a:'#b5695a',l:W},{n:'Lilás',u:'#cdb6e0',s:W,a:'#6d4f8c',l:W}]},
-{id:5,name:'Boné Minimal',cat:'Acessórios',g:['Masculino','Feminino','Unissex'],k:'cap',price:39.9,old:49.9,c:[{n:'Preto',u:'#1c1c1c',a:'#333'},{n:'Areia',u:'#d9b995',a:'#b8946d'},{n:'Branco',u:'#f1ede7',a:'#d8cfc3'}]},
-{id:6,name:'Mochila Daily',cat:'Acessórios',g:['Masculino','Feminino','Unissex'],k:'bag',price:89.9,old:109.9,c:[{n:'Preto',u:'#232323',a:'#3c3c3c'},{n:'Caramelo',u:'#a8714a',a:'#7d5236'}]},
-{id:7,name:'Tênis Sport Move',cat:'Tênis',g:['Masculino','Feminino'],k:'run',price:149.9,old:179.9,c:[{n:'Grafite',u:'#3a3d42',s:'#f4f1ec',a:'#e86f4f',l:W},{n:'Azul',u:'#2f5d8a',s:W,a:'#f2c14e',l:W}]},
-{id:8,name:'Sandália Leve',cat:'Sandálias',g:['Feminino'],k:'sandal',price:69.9,old:89.9,c:[{n:'Caramelo',u:'#b07a52',s:'#e9d7c2'},{n:'Nude',u:'#d9ad94',s:'#f4e6da'}]},
-{id:9,name:'Tênis Runner Air',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'run',price:189.9,nw:1,c:[{n:'Branco e laranja',u:'#f4f2ee',s:W,a:'#ef6a3a',l:'#ef6a3a'},{n:'Preto total',u:'#202020',s:'#2b2b2b',a:'#e9e2d8',l:'#e9e2d8'}]},
-{id:10,name:'Tênis Cano Alto Urban',cat:'Tênis',g:['Masculino','Unissex'],k:'high',price:169.9,nw:1,c:[{n:'Preto',u:'#181818',s:'#f1ede6',a:'#d9b995',l:'#f1ede6'},{n:'Vinho',u:'#6e2433',s:'#f1ede6',a:'#e9d3c3',l:W}]},
-{id:11,name:'Slide Nuvem',cat:'Sandálias',g:['Feminino','Unissex'],k:'slide',price:59.9,nw:1,c:[{n:'Bege',u:'#eadbc8',s:'#f6eee3',a:'#c4a684'},{n:'Água',u:'#a9d3cb',s:'#e9f4f1',a:'#4f8f84'}]},
-{id:12,name:'Tênis Plataforma Soft',cat:'Tênis',g:['Feminino'],k:'plat',price:179.9,nw:1,c:[{n:'Branco',u:'#f5f1eb',s:W,a:'#e3a99b'},{n:'Rosa',u:'#f0cfc6',s:W,a:'#a65f52',l:W}]}
+{id:1,name:"Nike Air Force 1 '07",b:'Nike',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'chunk',price:699.99,old:799.99,c:[{n:'Branco',u:'#f4f2ee',s:W,a:'#cfc8bd',l:W},{n:'Preto',u:'#1b1b1b',s:'#222',a:'#2e2e2e',l:'#3a3a3a'}]},
+{id:2,name:'Adidas Samba OG',b:'Adidas',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'low',price:599.99,old:699.99,c:[{n:'Preto e branco',u:'#1d1d1d',s:'#c79a6a',a:'#f2eee8',l:W},{n:'Branco e preto',u:'#f4f2ee',s:'#c79a6a',a:'#1b1b1b',l:W}]},
+{id:3,name:'Vans Old Skool',b:'Vans',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'low',price:399.99,old:449.99,c:[{n:'Preto',u:'#1c1c1c',s:W,a:W,l:W},{n:'Azul-marinho',u:'#1f2a44',s:W,a:W,l:W}]},
+{id:4,name:'Converse Chuck Taylor All Star Cano Alto',b:'Converse',cat:'Tênis',g:['Masculino','Feminino','Unissex'],k:'high',price:349.99,old:399.99,c:[{n:'Preto',u:'#1d1d1d',s:W,a:'#1d1d1d',l:W},{n:'Vermelho',u:'#b3262d',s:W,a:'#b3262d',l:W},{n:'Branco',u:'#f4f1ea',s:W,a:'#d8d2c7'}]},
+{id:5,name:'New Balance 550',b:'New Balance',cat:'Tênis',g:['Masculino','Unissex'],k:'chunk',price:899.99,old:1099.99,c:[{n:'Branco e verde',u:'#f3f0ea',s:W,a:'#2f6b4f'},{n:'Branco e cinza',u:'#f3f0ea',s:W,a:'#8c8c8c'}]},
+{id:6,name:'Nike Air Max 90',b:'Nike',cat:'Tênis',g:['Masculino','Feminino'],k:'run',price:899.99,old:999.99,c:[{n:'Branco e vermelho',u:'#f1efea',s:W,a:'#d6383a',l:W},{n:'Preto',u:'#232323',s:'#e8e4dc',a:'#5a5a5a',l:W}]},
+{id:7,name:'Puma Suede Classic',b:'Puma',cat:'Tênis',g:['Masculino','Unissex'],k:'low',price:449.99,old:549.99,c:[{n:'Vermelho',u:'#9e2a2b',s:W,a:W,l:W},{n:'Preto',u:'#1d1d1d',s:W,a:W,l:W}]},
+{id:8,name:'Olympikus Corre 3',b:'Olympikus',cat:'Tênis',g:['Masculino','Feminino'],k:'run',price:549.99,old:649.99,c:[{n:'Preto e laranja',u:'#202020',s:'#f2eee8',a:'#f26b2d',l:'#f26b2d'},{n:'Branco',u:'#f4f2ee',s:W,a:'#3b6fd8',l:'#3b6fd8'}]},
+{id:9,name:'Adidas Campus 00s',b:'Adidas',cat:'Tênis',g:['Feminino','Unissex'],k:'chunk',price:749.99,nw:1,c:[{n:'Cinza',u:'#8d8b88',s:W,a:W,l:W},{n:'Rosa',u:'#e8b9b0',s:W,a:W,l:W}]},
+{id:10,name:'Converse Chuck Taylor Lift Plataforma',b:'Converse',cat:'Tênis',g:['Feminino'],k:'plat',price:449.99,nw:1,c:[{n:'Branco',u:'#f5f1eb',s:W,a:'#d8d2c7'},{n:'Preto',u:'#1d1d1d',s:W,a:'#1d1d1d',l:W}]},
+{id:11,name:'Adidas Adilette Comfort',b:'Adidas',cat:'Sandálias',g:['Masculino','Feminino','Unissex'],k:'slide',price:249.99,old:299.99,c:[{n:'Preto',u:'#1d1d1d',s:'#2c2c2c',a:W},{n:'Azul',u:'#1f3a6e',s:'#2b2b2b',a:W}]},
+{id:12,name:'Havaianas Top',b:'Havaianas',cat:'Sandálias',g:['Masculino','Feminino','Unissex'],k:'flip',price:54.99,old:64.99,c:[{n:'Preto',u:'#1d1d1d',s:'#333'},{n:'Branco',u:W,s:'#ece7e0'},{n:'Rosa',u:'#e3a3ab',s:'#f3d6d8'}]},
+{id:13,name:'Birkenstock Arizona',b:'Birkenstock',cat:'Sandálias',g:['Feminino','Unissex'],k:'biz',price:799.99,nw:1,c:[{n:'Taupe',u:'#8b7a6b',s:'#c9a77c'},{n:'Preto',u:'#2a2624',s:'#c9a77c'}]},
+{id:14,name:'Boné New Era 9FORTY',b:'New Era',cat:'Acessórios',g:['Masculino','Feminino','Unissex'],k:'cap',price:229.99,old:279.99,c:[{n:'Preto',u:'#1c1c1c',a:'#333'},{n:'Bege',u:'#d9b995',a:'#b8946d'},{n:'Branco',u:'#f1ede7',a:'#d8cfc3'}]},
+{id:15,name:'Mochila JanSport SuperBreak',b:'JanSport',cat:'Acessórios',g:['Masculino','Feminino','Unissex'],k:'bag',price:299.99,old:349.99,c:[{n:'Preto',u:'#232323',a:'#3c3c3c'},{n:'Vermelho',u:'#a3262a',a:'#7c1c1f'}]}
 ];
 const byId=id=>P.find(p=>p.id===+id);
 const off=p=>p.old?Math.round((1-p.price/p.old)*100):0;
@@ -443,10 +449,10 @@ const soldOut=(p,s)=>((p.id*7+ +s)%9)===0; // alguns números esgotados, só par
 
 /* estado */
 let saved=d&&d.cart?d:{};
-if(!saved.cart){try{saved=JSON.parse(localStorage.getItem('pl-store')||'{}')}catch(e){saved={}}}
+if(!saved.cart){try{saved=JSON.parse(localStorage.getItem('pl-store-2')||'{}')}catch(e){saved={}}}
 let cart=Array.isArray(saved.cart)?saved.cart.filter(l=>byId(l.id)):[],favs=new Set(saved.favs||[]),coupon=saved.coupon||'';
-let g='Todos',cat='Todos',q='',sort='rel';const pick={};
-const save=()=>{try{localStorage.setItem('pl-store',JSON.stringify({cart,favs:[...favs],coupon}))}catch(e){}};
+let g='Todos',cat='Todos',q='',sort='rel',brand='';const pick={};
+const save=()=>{try{localStorage.setItem('pl-store-2',JSON.stringify({cart,favs:[...favs],coupon}))}catch(e){}};
 H?.snapshot?.(()=>({cart,favs:[...favs],coupon}));
 
 /* toast */
@@ -463,7 +469,7 @@ const card=(p,i)=>{const ci=pick[p.id]||0;return `<article class="prod" data-id=
 <button class="add" data-act="add">${ic('bag')}${p.cat==='Acessórios'?'Adicionar':'Escolher tamanho'}</button></div></article>`};
 
 function render(){
- let L=P.filter(p=>(g==='Todos'||p.g.includes(g))&&(cat==='Todos'||p.cat===cat)&&norm(p.name+' '+p.cat+' '+p.c.map(c=>c.n).join(' ')).includes(norm(q)));
+ let L=P.filter(p=>(g==='Todos'||p.g.includes(g))&&(cat==='Todos'||p.cat===cat)&&(!brand||p.b===brand)&&norm(p.name+' '+p.cat+' '+p.c.map(c=>c.n).join(' ')).includes(norm(q)));
  if(sort==='low')L.sort((a,b)=>a.price-b.price);if(sort==='high')L.sort((a,b)=>b.price-a.price);if(sort==='off')L.sort((a,b)=>off(b)-off(a));
  $('#title').textContent=q?`Resultados para “${q}”`:(g==='Todos'?'Ofertas da semana':`Ofertas da semana · ${g}`);
  $('#found').textContent=`${L.length} ${L.length===1?'produto':'produtos'}`;
@@ -473,8 +479,8 @@ const renderRail=()=>{$('#rail').innerHTML=P.filter(p=>p.nw).map(card).join('')}
 const repaint=id=>{$$(`.prod[data-id="${id}"]`).forEach(el=>{const p=byId(id),ci=pick[id]||0;el.querySelector('.ph .art').innerHTML=art(p,ci);el.querySelectorAll('.dot').forEach((b,j)=>b.classList.toggle('on',j===ci));const f=el.querySelector('.fav');f.classList.toggle('on',favs.has(p.id));f.setAttribute('aria-pressed',favs.has(p.id))})};
 
 /* categorias */
-$('#cats').innerHTML=[['Tênis',1,0],['Sandálias',3,1],['Acessórios',6,1]].map(([n,id,ci])=>`<button class="cat" data-cat="${n}">${art(byId(id),ci)}<b>${n}</b><span>${P.filter(p=>p.cat===n).length} produtos ${ic('arrow')}</span></button>`).join('');
-$('#hvM').innerHTML=art(byId(10),0);$('#hvF').innerHTML=art(byId(12),1);
+$('#cats').innerHTML=[['Tênis',2,0],['Sandálias',11,0],['Acessórios',15,0]].map(([n,id,ci])=>`<button class="cat" data-cat="${n}">${art(byId(id),ci)}<b>${n}</b><span>${P.filter(p=>p.cat===n).length} produtos ${ic('arrow')}</span></button>`).join('');
+$('#hvM').innerHTML=art(byId(1),0);$('#hvF').innerHTML=art(byId(10),1);
 
 /* filtros */
 const setG=v=>{g=v;$$('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.g===v))};
@@ -483,6 +489,8 @@ const go=id=>document.getElementById(id).scrollIntoView({behavior:reduce?'auto':
 $('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){setG(b.dataset.g);render()}};
 $('#filters').onclick=e=>{const b=e.target.closest('.filter');if(b){setC(b.dataset.c);render()}};
 $('#sort').onchange=e=>{sort=e.target.value;render()};
+$('#brand').innerHTML='<option value="">Todas as marcas</option>'+[...new Set(P.map(p=>p.b))].sort().map(b=>`<option>${b}</option>`).join('');
+$('#brand').onchange=e=>{brand=e.target.value;render()};
 $$('[data-hero]').forEach(b=>b.onclick=()=>{setG(b.dataset.hero);setC('Todos');render();go('ofertas')});
 $('#cats').onclick=e=>{const b=e.target.closest('.cat');if(b){setC(b.dataset.cat);setG('Todos');render();go('ofertas')}};
 
@@ -520,7 +528,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   case 'dot':pick[id]=+b.dataset.j;repaint(id);break;
   case 'qv':openQV(id);break;
   case 'add':{const ci=pick[id]||0;if(p.cat==='Acessórios'){const a=el.querySelector('.art');addItem(id,ci,'Único',1,a.getBoundingClientRect(),a.innerHTML)}else openQV(id,true);break}
-  case 'reset':q='';qi.value='';setG('Todos');setC('Todos');render();break;
+  case 'reset':q='';qi.value='';brand='';$('#brand').value='';setG('Todos');setC('Todos');render();break;
  }});
 
 /* tilt nos cartões */
@@ -565,7 +573,7 @@ function drawRender(){
   foot.innerHTML=L.length?`<button class="big" id="favToCart">Ver produtos ${ic('arrow')}</button>`:'';return}
  body.innerHTML=cart.length?cart.map((l,i)=>{const p=byId(l.id),c=p.c[l.ci]||p.c[0];return `<div class="line" data-ln="${i}"><div class="thumb">${art(p,l.ci)}</div><div><h3>${p.name}</h3><small>${c.n} · ${l.size==='Único'?'Tamanho único':'Tam. '+l.size}</small><div class="qty"><button data-lq="-1" aria-label="Menos">−</button><span>${l.qty}</span><button data-lq="1" aria-label="Mais">+</button></div></div><div style="text-align:right"><div class="lp">${fmt(p.price*l.qty)}</div><button class="rm" data-rm aria-label="Remover ${p.name}">${ic('trash')}</button></div></div>`}).join(''):`<div class="dempty">${art(byId(1),0)}<b>Seu carrinho está vazio</b>Que tal dar uma olhada nas ofertas da semana?</div>`;
  if(!cart.length){foot.innerHTML=`<button class="big" id="toShop">Ver ofertas ${ic('arrow')}</button>`;return}
- const {sub,dis,tot}=totals(),FREE=199,left=FREE-tot;
+ const {sub,dis,tot}=totals(),FREE=299,left=FREE-tot;
  foot.innerHTML=`<div class="ship">${left>0?`Faltam <b>${fmt(left)}</b> para o frete grátis`:'Você ganhou <b>frete grátis</b>!'}<div class="meter"><i style="width:${Math.min(100,tot/FREE*100)}%"></i></div></div>
  <form class="cform" id="cf"><input id="cIn" placeholder="Cupom de desconto" value="${coupon}" aria-label="Cupom"><button>Aplicar</button></form>
  <div class="row"><span>Subtotal</span><span>${fmt(sub)}</span></div>${dis?`<div class="row off"><span>Cupom ${coupon}</span><span>− ${fmt(dis)}</span></div>`:''}
