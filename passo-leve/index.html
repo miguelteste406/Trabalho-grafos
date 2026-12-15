@@ -295,7 +295,7 @@ dialog::backdrop{background:#000a}
 .done .ok .ic{width:38px;height:38px;stroke-width:2.4}
 .done .big{margin-top:8px}.done .ghost{width:100%;margin-top:10px}
 
-.toast{position:fixed;left:50%;bottom:22px;translate:-50% 140px;background:#171717;color:#fff;padding:10px 10px 10px 20px;border-radius:40px;box-shadow:0 14px 34px #0005;transition:translate .35s cubic-bezier(.2,.8,.2,1);z-index:60;font-size:14px;font-weight:600;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px)}
+.toast{position:fixed;inset:auto auto 22px 50%;margin:0;border:0;overflow:visible;translate:-50% 140px;background:#171717;color:#fff;padding:10px 10px 10px 20px;border-radius:40px;box-shadow:0 14px 34px #0005;transition:translate .35s cubic-bezier(.2,.8,.2,1);z-index:60;font-size:14px;font-weight:600;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px)}
 .toast:not(.on){visibility:hidden;transition:translate .35s,visibility 0s .35s}.toast.on{translate:-50% 0}
 .toast button{border:0;background:var(--sand);color:#111;border-radius:30px;padding:0 16px;min-height:40px;font-weight:800;font-size:13px;white-space:nowrap}
 .toast button:empty{display:none}
@@ -442,7 +442,7 @@ nav>*{flex:none}nav{justify-content:flex-start;overflow-x:auto;padding:0 12px;ga
 
 <dialog class="done" id="done"><div class="ok"><i data-i="check"></i></div><h2>Pedido de demonstração</h2><p id="doneTxt"></p><button class="big" id="doneOk">Esvaziar carrinho e continuar</button><button class="ghost" data-close>Voltar ao carrinho</button></dialog>
 
-<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn"></button></div>
+<div class="toast" id="toast" role="status" popover="manual"><span id="tMsg"></span><button id="tBtn"></button></div>
 
 <script>
 {
@@ -525,7 +525,11 @@ const save=()=>{try{localStorage.setItem('pl-store-3',JSON.stringify({cart,favs:
 H?.snapshot?.(()=>({cart,favs:[...favs],coupon}));
 
 /* toast */
-let tt;const toast=(msg,label='',fn=null)=>{$('#tMsg').textContent=msg;const b=$('#tBtn');b.textContent=label;b.onclick=()=>{fn&&fn();$('#toast').classList.remove('on')};$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),label?4200:2200)};
+let tt;const T=$('#toast');
+/* o aviso entra na camada do topo para ficar acima do carrinho e das janelas abertas */
+const lift=()=>{const host=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(T.parentNode!==host)host.append(T);try{if(T.matches(':popover-open'))T.hidePopover();T.showPopover()}catch(e){}};
+const hideT=()=>T.classList.remove('on');
+const toast=(msg,label='',fn=null)=>{$('#tMsg').textContent=msg;const b=$('#tBtn');b.textContent=label;b.onclick=()=>{fn&&fn();hideT()};lift();requestAnimationFrame(()=>T.classList.add('on'));clearTimeout(tt);tt=setTimeout(hideT,label?4200:2200)};
 
 /* cartões */
 const card=(p,i)=>{const ci=pick[p.id]||0;return `<article class="prod" data-paint data-id="${p.id}" style="--d:${i*45}ms">
